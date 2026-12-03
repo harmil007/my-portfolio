@@ -9,6 +9,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { Separator } from "@/components/ui/separator";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 export default function Experience() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -41,7 +42,11 @@ export default function Experience() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-10 sm:mb-12">
-          <h2 className="text-3xl font-bold tracking-tight mb-4">Experience</h2>
+          <WaterFlowText
+            as="h2"
+            text="Experience"
+            className="text-3xl font-bold tracking-tight mb-4"
+          />
           <Separator className="mb-8" />
         </div>
 
@@ -79,9 +84,11 @@ export default function Experience() {
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/10 pb-4 mb-4">
                 <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                    Frontend Web Developer
-                  </h3>
+                  <WaterFlowText
+                    as="h3"
+                    text="Frontend Web Developer"
+                    className="text-lg sm:text-xl font-bold text-foreground"
+                  />
                   <p className="text-sm font-terminal text-primary font-medium mt-0.5">
                     Dignizant Technologies LLP
                   </p>

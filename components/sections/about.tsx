@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import { Separator } from "@/components/ui/separator";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 export default function About() {
   const ref = useRef<HTMLDivElement>(null);
@@ -37,7 +38,11 @@ export default function About() {
         className="mx-auto max-w-6xl px-4 sm:px-6"
       >
         <div className="mb-8 sm:mb-10">
-          <h2 className="text-3xl font-bold tracking-tight mb-4">About Me</h2>
+          <WaterFlowText
+            as="h2"
+            text="About Me"
+            className="text-3xl font-bold tracking-tight mb-4"
+          />
           <Separator className="mb-8" />
         </div>
 

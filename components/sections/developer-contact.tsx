@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
 import { User, Mail, Smartphone, Cpu } from "lucide-react";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 export default function DeveloperContact() {
   const contactDetails = [
@@ -38,18 +39,14 @@ export default function DeveloperContact() {
       <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-primary/5 to-transparent" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
-          transition={{ duration: 0.6 }}
-          className="mb-8 sm:mb-10"
-        >
-          <h2 className="text-3xl font-bold tracking-tight mb-4">
-            Developer Contact
-          </h2>
+        <div className="mb-8 sm:mb-10">
+          <WaterFlowText
+            as="h2"
+            text="Developer Contact"
+            className="text-3xl font-bold tracking-tight mb-4"
+          />
           <Separator className="mb-8" />
-        </motion.div>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {contactDetails.map((item, index) => {

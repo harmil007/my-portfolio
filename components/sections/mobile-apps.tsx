@@ -6,11 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 const apps = [
   {
     title: "Light the Lamp: Puzzle Game",
-    img: "/images/light_the_lamp_banner.png",
+    img: "/images/light_the_lamp_banner_new.png",
     description:
       "A relaxing neon logic puzzle game where players rotate wires, connect circuits, and light every lamp. Features handcrafted puzzles, endless procedural levels, daily challenges, offline gameplay, and Google Play achievements.",
     features: [
@@ -83,9 +84,11 @@ export default function MobileApps() {
           transition={{ duration: 0.6 }}
           className="mb-10 sm:mb-12"
         >
-          <h2 className="text-3xl font-bold tracking-tight mb-4">
-            Mobile Apps
-          </h2>
+          <WaterFlowText
+            as="h2"
+            text="Mobile Apps"
+            className="text-3xl font-bold tracking-tight mb-4"
+          />
           <Separator className="mb-4" />
           <p className="text-muted-foreground text-sm sm:text-base">
             Games & Apps published by OcenSoft - designed & developed by{" "}
@@ -163,15 +166,6 @@ function HoverDrawerAppCard({
 
         {/* 16:9 Image Visual Container with Hover-Slide Details Drawer */}
         <div className="relative w-full aspect-video overflow-hidden bg-black/40">
-          {/* Prominent floating authorship badge (always visible on every game card) */}
-          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-background/90 backdrop-blur-md border border-border/40 text-foreground shadow-lg transition-transform duration-300 group-hover:scale-105 pointer-events-none">
-            <span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />
-            <span className="text-[10px] sm:text-xs font-semibold tracking-tight">
-              Designed & Developed by{" "}
-              <span className="text-primary font-bold">Harmil Goti</span>
-            </span>
-          </div>
-
           <Image
             loading="lazy"
             fill

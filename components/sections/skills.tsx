@@ -10,6 +10,7 @@ import {
 } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 const skills = {
   Frontend: [
@@ -97,9 +98,11 @@ export default function Skills() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-10 sm:mb-12">
-          <h2 className="text-3xl font-bold tracking-tight mb-4 text-center">
-            Skills & Competencies
-          </h2>
+          <WaterFlowText
+            as="h2"
+            text="Skills & Competencies"
+            className="text-3xl font-bold tracking-tight mb-4 text-center"
+          />
           <Separator className="mb-8" />
         </div>
 
@@ -151,9 +154,11 @@ export default function Skills() {
                 <span className="text-xs font-mono font-bold text-primary px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20">
                   0{idx + 1}
                 </span>
-                <h3 className="group-hover:text-primary transition-colors duration-300 text-base sm:text-lg font-bold tracking-tight">
-                  {category}
-                </h3>
+                <WaterFlowText
+                  as="h3"
+                  text={category}
+                  className="group-hover:text-primary transition-colors duration-300 text-base sm:text-lg font-bold tracking-tight"
+                />
               </div>
 
               <div className="flex flex-wrap gap-2.5 justify-center px-8">

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import StickyProjectParallax from "@/components/animations/StickyProjectParallax";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 const projects = [
   {
@@ -123,10 +124,16 @@ export default function Projects() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 sm:mb-12">
-          <h2 className="text-3xl font-bold tracking-tight mb-3">Featured Projects</h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Selected web applications, collaborative platforms, and interactive developer tools
-          </p>
+          <WaterFlowText
+            as="h2"
+            text="Featured Projects"
+            className="text-3xl font-bold tracking-tight mb-3"
+          />
+          <WaterFlowText
+            as="p"
+            text="Selected web applications, collaborative platforms, and interactive developer tools"
+            className="text-muted-foreground text-sm sm:text-base"
+          />
           <Separator className="mt-4" />
         </div>
       </div>
@@ -136,18 +143,14 @@ export default function Projects() {
 
       {/* Additional Projects Section */}
       <div className="mx-auto max-w-6xl px-4 sm:px-6 mt-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
-          transition={{ duration: 0.5 }}
-          className="mb-8 sm:mb-10"
-        >
-          <h2 className="text-3xl font-bold mb-4">
-            Additional Projects & Contributions
-          </h2>
+        <div className="mb-8 sm:mb-10">
+          <WaterFlowText
+            as="h2"
+            text="Additional Projects & Contributions"
+            className="text-3xl font-bold mb-4"
+          />
           <Separator className="mb-8" />
-        </motion.div>
+        </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {additionalProjects.map((project, i) => (
@@ -160,9 +163,11 @@ export default function Projects() {
             >
               <Card className="bg-secondary/30 border border-border/10 shadow-inset-md transition-all duration-300 ease-out hover:border-primary/30 hover:-translate-y-1 h-full">
                 <CardContent className="p-6 flex flex-col justify-center h-full space-y-2">
-                  <h3 className="font-semibold text-lg text-foreground/90">
-                    {project.title}
-                  </h3>
+                  <WaterFlowText
+                    as="h3"
+                    text={project.title}
+                    className="font-semibold text-lg text-foreground/90"
+                  />
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {project.description}
                   </p>

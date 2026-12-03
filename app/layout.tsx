@@ -2,6 +2,7 @@ import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { Syne, DM_Mono } from "next/font/google";
 import ScrollAudioEffects from "@/components/layout/scroll-audio-effects";
+import PortfolioAnalytics from "@/components/analytics/PortfolioAnalytics";
 
 const syne = Syne({
   subsets: ["latin"],
@@ -96,6 +97,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
           <ScrollAudioEffects />
+          <PortfolioAnalytics />
         </ThemeProvider>
       </body>
     </html>

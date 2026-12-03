@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "fr
 import { Button } from "@/components/ui/button";
 import { InteractiveCube } from "@/components/sections/Hero";
 import { RESUME_URL } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -179,6 +180,7 @@ export default function Hero() {
                 href={RESUME_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("resume_view", { location: "hero" })}
                 className="flex items-center gap-2"
               >
                 {/* Elegant File Icon */}

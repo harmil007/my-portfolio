@@ -5,6 +5,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
 import { RESUME_URL } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 const navItems = [
   { label: "Home", href: "#home", id: "home" },
@@ -81,6 +82,7 @@ export function Navbar() {
               href={RESUME_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("resume_view", { location: "navbar" })}
               className="flex items-center gap-2"
             >
               <FileText className="size-4 text-primary" />

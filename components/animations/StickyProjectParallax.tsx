@@ -12,6 +12,7 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Lock, ExternalLink } from "lucide-react";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 export interface ProjectItem {
   title: string;
@@ -63,53 +64,66 @@ function FullScreenParallaxCard({
 }: FullScreenParallaxCardProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  // Track scroll progress for this project's dedicated sticky section [0, 1]
-  const { scrollYProgress } = useScroll({
+  // 1. Continuous entrance progress as the card scrolls up into the viewport
+  const { scrollYProgress: entryScroll } = useScroll({
+    target: sectionRef,
+    offset: ["start 95%", "start 25%"],
+  });
+
+  const smoothEntry = useSpring(entryScroll, {
+    stiffness: 70,
+    damping: 22,
+    restDelta: 0.001,
+  });
+
+  // 2. Sticky-phase scroll progress while the card is pinned [0, 1]
+  const { scrollYProgress: stickyScroll } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 55,
-    damping: 22,
+  const smoothProgress = useSpring(stickyScroll, {
+    stiffness: 65,
+    damping: 24,
     restDelta: 0.001,
   });
 
   const isFirst = index === 0;
 
-  // Entrance scaling and opacity
-  // For the first project, start at full opacity and scale so it is immediately visible
-  // upon arriving at Featured Projects without any empty blank screen.
-  const cardScale = useTransform(
-    smoothProgress,
-    isFirst ? [0.0, 0.82, 1.0] : [0.0, 0.12, 0.82, 1.0],
-    isFirst ? [1.0, 1.0, 0.95] : [0.94, 1.0, 1.0, 0.95]
+  // Continuous entrance scaling and opacity (no sudden pop-in, no dead scroll zone)
+  const entryScale = useTransform(smoothEntry, [0, 1], [0.95, 1.0]);
+  const entryOpacity = useTransform(
+    smoothEntry,
+    [0, 1],
+    isFirst ? [1.0, 1.0] : [0.3, 1.0]
   );
 
-  const cardOpacity = useTransform(
-    smoothProgress,
-    isFirst ? [0.0, 0.88, 1.0] : [0.0, 0.08, 0.88, 1.0],
-    isFirst ? [1.0, 1.0, 0.0] : [0.0, 1.0, 1.0, 0.0]
-  );
-
-  // Info panel subtle entrance
-  const infoX = useTransform(
-    smoothProgress,
-    isFirst ? [0.0, 1.0] : [0.02, 0.12],
-    isFirst ? [0, 0] : [20, 0]
-  );
-
+  // Info panel glides smoothly with entry scroll
+  const infoX = useTransform(smoothEntry, [0, 1], [isFirst ? 0 : 18, 0]);
   const infoOpacity = useTransform(
-    smoothProgress,
-    isFirst ? [0.0, 1.0] : [0.02, 0.1],
-    isFirst ? [1, 1] : [0, 1]
+    smoothEntry,
+    [0, 1],
+    isFirst ? [1, 1] : [0.25, 1]
   );
 
-  // Subtle image parallax shift inside frame
-  const imageY = useTransform(smoothProgress, [0.1, 0.85], [10, -10]);
+  // Continuous image parallax & subtle zoom across the entire pinned scroll
+  const imageY = useTransform(smoothProgress, [0, 1], [14, -14]);
+  const imageScale = useTransform(smoothProgress, [0, 0.5, 1], [1.0, 1.03, 1.0]);
 
-  // Exit transition gliding out smoothly
-  const exitY = useTransform(smoothProgress, [0.82, 1.0], ["0vh", "-100vh"]);
+  // Smooth exit transition gliding out at the end of the card's scroll window
+  const exitY = useTransform(smoothProgress, [0.78, 1.0], ["0vh", "-100vh"]);
+  const exitScale = useTransform(smoothProgress, [0.78, 1.0], [1.0, 0.94]);
+  const exitOpacity = useTransform(smoothProgress, [0.82, 1.0], [1.0, 0.0]);
+
+  // Combine entrance and exit scale/opacity seamlessly
+  const cardScale = useTransform(
+    [entryScale, exitScale],
+    ([ent, ext]: number[]) => Math.min(ent, ext)
+  );
+  const cardOpacity = useTransform(
+    [entryOpacity, exitOpacity],
+    ([ent, ext]: number[]) => Math.min(ent, ext)
+  );
 
   if (shouldReduceMotion) {
     return (
@@ -231,7 +245,7 @@ function FullScreenParallaxCard({
                 {/* Unobstructed High-Resolution Screenshot Visual */}
                 <div className="relative w-full aspect-[16/10] sm:aspect-video overflow-hidden rounded-b-2xl bg-black/20">
                   <motion.div
-                    style={{ y: imageY }}
+                    style={{ y: imageY, scale: imageScale }}
                     className="relative w-full h-full rounded-b-2xl overflow-hidden"
                   >
                     <Image
@@ -292,12 +306,18 @@ function FullScreenParallaxCard({
 
               {/* Title & Narrative Description */}
               <div>
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight group-hover:text-primary transition-colors">
-                  {project.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-2">
-                  {project.description}
-                </p>
+                <WaterFlowText
+                  as="h3"
+                  text={project.title}
+                  externalProgress={smoothEntry}
+                  className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight group-hover:text-primary transition-colors"
+                />
+                <WaterFlowText
+                  as="p"
+                  text={project.description}
+                  externalProgress={smoothEntry}
+                  className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-2"
+                />
               </div>
 
               {/* Structured Key Contributions / Highlights */}

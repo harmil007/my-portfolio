@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
+import WaterFlowText from "@/components/animations/WaterFlowText";
+import { trackEvent } from "@/lib/analytics";
 
 export default function Contact() {
   return (
@@ -15,13 +17,18 @@ export default function Contact() {
           transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] as const }}
           className="bg-card/90 backdrop-blur-md border border-border/20 p-8 sm:p-12 rounded-3xl shadow-2xl transition-all duration-300 hover:border-primary/30"
         >
-          <h2 className="text-3xl font-bold mb-4">Contact</h2>
+          <WaterFlowText
+            as="h2"
+            text="Contact"
+            className="text-3xl font-bold mb-4"
+          />
           <Separator className="mb-6" />
 
-          <p className="max-w-xl text-muted-foreground mb-8 text-base sm:text-lg leading-relaxed">
-            I’m currently open to remote frontend opportunities. Feel free to
-            reach out if you’d like to collaborate or discuss a role.
-          </p>
+          <WaterFlowText
+            as="p"
+            text="I’m currently open to remote frontend opportunities. Feel free to reach out if you’d like to collaborate or discuss a role."
+            className="max-w-xl text-muted-foreground mb-8 text-base sm:text-lg leading-relaxed"
+          />
 
           <div className="flex flex-wrap gap-4">
             <Button
@@ -33,6 +40,7 @@ export default function Contact() {
                 href="mailto:harmilgoti0@gmail.com"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("contact_click", { method: "email" })}
               >
                 Email Me
               </a>
@@ -48,6 +56,7 @@ export default function Contact() {
                 href="https://github.com/harmil007"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("contact_click", { method: "github" })}
               >
                 GitHub ↗
               </a>

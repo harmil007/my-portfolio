@@ -8,6 +8,7 @@ import {
   useSpring,
   useReducedMotion,
 } from "framer-motion";
+import WaterFlowText from "@/components/animations/WaterFlowText";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -201,9 +202,11 @@ export default function StickyServicesParallax({
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight mb-2">
-                {sectionTitle}
-              </h2>
+              <WaterFlowText
+                as="h2"
+                text={sectionTitle}
+                className="text-3xl font-bold tracking-tight mb-2"
+              />
               <p className="text-sm sm:text-base text-muted-foreground">
                 Explore my core services and development capabilities
               </p>
