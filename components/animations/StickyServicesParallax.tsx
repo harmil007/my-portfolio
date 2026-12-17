@@ -63,27 +63,27 @@ export default function StickyServicesParallax({
 
     const headerRect = headerRef.current.getBoundingClientRect();
     const alignLeft = Math.max(16, headerRect.left);
+    const alignRight = Math.min(window.innerWidth - 16, headerRect.right);
 
     if (firstCardRef.current && lastCardRef.current) {
       const trackRect = trackRef.current.getBoundingClientRect();
       const firstCardRect = firstCardRef.current.getBoundingClientRect();
       const lastCardRect = lastCardRef.current.getBoundingClientRect();
 
-      // Current relative position of first card (Service 01) and last card (Service 05) within the track
-      const firstCardOffset = firstCardRect.left - trackRect.left;
-      const lastCardOffset = lastCardRect.left - trackRect.left;
+      // In flex-row-reverse, firstCard (01) is on the right and lastCard (05) is on the left.
+      // startX aligns firstCard's right edge with alignRight so cards fill the viewport at progress = 0.
+      // endX aligns lastCard's left edge with alignLeft so cards glide left-to-right until 05 rests in view.
+      const firstCardRightOffset = firstCardRect.right - trackRect.left;
+      const lastCardLeftOffset = lastCardRect.left - trackRect.left;
 
-      // startX aligns firstCard at alignLeft when progress = 0
-      // endX aligns lastCard at alignLeft when progress = 1 (leaving it fully resting in view)
-      const startX = alignLeft - firstCardOffset;
-      const endX = alignLeft - lastCardOffset;
+      const startX = alignRight - firstCardRightOffset;
+      const endX = alignLeft - lastCardLeftOffset;
 
       setOffsets({ startX, endX });
     } else {
       // Dynamic fallback based on scrollWidth and viewport width
       const scrollWidth = trackRef.current.scrollWidth;
-      const viewportWidth = window.innerWidth;
-      const totalDistance = Math.max(0, scrollWidth - viewportWidth);
+      const totalDistance = Math.max(0, scrollWidth - (alignRight - alignLeft));
 
       setOffsets({
         startX: alignLeft - totalDistance,
@@ -239,7 +239,7 @@ export default function StickyServicesParallax({
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex flex-row-reverse items-center gap-6 sm:gap-8 will-change-transform pr-4 pl-4 sm:pr-6 sm:pl-6"
+            className="flex flex-row-reverse w-max items-center gap-6 sm:gap-8 will-change-transform pr-4 pl-4 sm:pr-6 sm:pl-6"
           >
             {items.map((item, index) => {
               const isFirst = index === 0;
