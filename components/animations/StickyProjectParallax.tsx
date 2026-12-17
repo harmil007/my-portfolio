@@ -309,13 +309,11 @@ function FullScreenParallaxCard({
                 <WaterFlowText
                   as="h3"
                   text={project.title}
-                  externalProgress={smoothEntry}
                   className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight group-hover:text-primary transition-colors"
                 />
                 <WaterFlowText
                   as="p"
                   text={project.description}
-                  externalProgress={smoothEntry}
                   className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-2"
                 />
               </div>

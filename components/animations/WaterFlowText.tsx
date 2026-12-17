@@ -3,9 +3,9 @@
 import React, { useRef, useEffect } from "react";
 import {
   motion,
-  useScroll,
+  animate,
+  useInView,
   useTransform,
-  useSpring,
   useMotionValue,
   useReducedMotion,
   MotionValue,
@@ -15,82 +15,50 @@ interface WaterFlowTextProps {
   text: string;
   as?: "h1" | "h2" | "h3" | "p" | "span" | "div";
   className?: string;
-  /** Scroll offset range for the flow animation. Defaults to ["start 95%", "start 72%"] */
-  offset?: [string, string];
   /** Optional subtle wave drift direction */
   direction?: "left" | "right";
-  /** Optional external MotionValue (0..1) to drive the flow from a parent scroll container */
-  externalProgress?: MotionValue<number>;
+  /** Duration of the water-flow ripple once in view (seconds) */
+  duration?: number;
 }
 
 /**
- * Scroll-scrubbed "water flow" text reveal inspired by masked word-splitting.
- * Each word glides, unblurs, and ripples into place smoothly as the user scrolls.
+ * In-view "water flow" text reveal.
+ * As soon as the element enters the viewport, each word glides, unblurs,
+ * and ripples into crisp focus smoothly to completion.
  */
 export default function WaterFlowText({
   text,
   as: Tag = "p",
   className = "",
-  offset = ["start 95%", "start 72%"],
   direction = "left",
-  externalProgress,
+  duration = 0.85,
 }: WaterFlowTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    offset: offset as any,
+  const isInView = useInView(containerRef, {
+    once: false,
+    amount: 0.1,
   });
 
-  const targetProgress = useMotionValue(0);
+  const progress = useMotionValue(0);
 
   useEffect(() => {
-    if (externalProgress) {
-      const syncExternal = () => {
-        targetProgress.set(externalProgress.get());
-      };
-      syncExternal();
-      const unsub = externalProgress.on("change", syncExternal);
-      return () => unsub();
+    if (shouldReduceMotion) {
+      progress.set(1);
+      return;
     }
 
-    const syncProgress = () => {
-      if (!containerRef.current) return;
-
-      const atPageBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 16;
-
-      if (atPageBottom) {
-        const rect = containerRef.current.getBoundingClientRect();
-        if (rect.top < window.innerHeight) {
-          targetProgress.set(1);
-          return;
-        }
-      }
-
-      targetProgress.set(scrollYProgress.get());
-    };
-
-    syncProgress();
-    const unsubscribe = scrollYProgress.on("change", syncProgress);
-    window.addEventListener("scroll", syncProgress, { passive: true });
-    window.addEventListener("resize", syncProgress, { passive: true });
-
-    return () => {
-      unsubscribe();
-      window.removeEventListener("scroll", syncProgress);
-      window.removeEventListener("resize", syncProgress);
-    };
-  }, [scrollYProgress, targetProgress, externalProgress]);
-
-  const smoothProgress = useSpring(targetProgress, {
-    stiffness: 75,
-    damping: 22,
-    restDelta: 0.001,
-  });
+    if (isInView) {
+      const controls = animate(progress, 1, {
+        duration,
+        ease: [0.22, 1, 0.36, 1],
+      });
+      return () => controls.stop();
+    } else {
+      progress.stop();
+      progress.set(0);
+    }
+  }, [isInView, progress, duration, shouldReduceMotion]);
 
   if (shouldReduceMotion) {
     return <Tag className={className}>{text}</Tag>;
@@ -109,7 +77,7 @@ export default function WaterFlowText({
                 word={word}
                 index={index}
                 total={words.length}
-                progress={smoothProgress}
+                progress={progress}
                 direction={direction}
               />
               {index < words.length - 1 ? " " : null}
