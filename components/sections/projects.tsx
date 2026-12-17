@@ -8,7 +8,7 @@ import WaterFlowText from "@/components/animations/WaterFlowText";
 
 const projects = [
   {
-    title: "Rukkorverse",
+    title: "Rukkor AB",
     subtitle: "Real-Time Collaborative Workspace",
     img: "/images/rukkor_ss.png",
     description:
