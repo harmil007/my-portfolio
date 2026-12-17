@@ -249,7 +249,9 @@ html {
   --radius: 0.625rem;
 
   /* TYPOGRAPHY */
-  --font-family-sans: var(--font-syne), var(--font-geist-sans), Inter, system-ui, -apple-system, sans-serif;
+  --font-family-sans: var(--font-gabriela), Georgia, serif;
+  --font-family-heading: var(--font-black-ops-one), system-ui, sans-serif;
+  --font-family-secondary: var(--font-permanent-marker), cursive;
   --font-family-mono: var(--font-dm-mono), var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
@@ -432,9 +434,15 @@ html {
     font-family: var(--font-sans);
     transition: background-color 0.3s ease, color 0.3s ease;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2 {
     color: var(--color-text-heading);
-    font-weight: 700;
+    font-family: var(--font-family-heading);
+    font-weight: 400;
+  }
+  h3, h4, h5, h6 {
+    color: var(--color-text-heading);
+    font-family: var(--font-family-secondary);
+    font-weight: 400;
   }
   a {
     color: var(--color-text-link);
@@ -454,8 +462,22 @@ html {
   .shadow-brand { box-shadow: var(--shadow-brand); }
 
   /* Font classes */
-  .font-display {
-    font-family: "Syne", var(--font-family-sans);
+  .font-display,
+  .black-ops-one-regular {
+    font-family: var(--font-family-heading);
+    font-weight: 400;
+    font-style: normal;
+  }
+  .gabriela-regular {
+    font-family: var(--font-family-sans);
+    font-weight: 400;
+    font-style: normal;
+  }
+  .font-secondary,
+  .permanent-marker-regular {
+    font-family: var(--font-family-secondary);
+    font-weight: 400;
+    font-style: normal;
   }
   .font-terminal {
     font-family: "DM Mono", var(--font-family-mono);

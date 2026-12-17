@@ -95,7 +95,7 @@ function FullScreenParallaxCard({
   const entryOpacity = useTransform(
     smoothEntry,
     [0, 1],
-    isFirst ? [1.0, 1.0] : [0.3, 1.0]
+    isFirst ? [1.0, 1.0] : [0.3, 1.0],
   );
 
   // Info panel glides smoothly with entry scroll
@@ -103,12 +103,16 @@ function FullScreenParallaxCard({
   const infoOpacity = useTransform(
     smoothEntry,
     [0, 1],
-    isFirst ? [1, 1] : [0.25, 1]
+    isFirst ? [1, 1] : [0.25, 1],
   );
 
   // Continuous image parallax & subtle zoom across the entire pinned scroll
   const imageY = useTransform(smoothProgress, [0, 1], [14, -14]);
-  const imageScale = useTransform(smoothProgress, [0, 0.5, 1], [1.0, 1.03, 1.0]);
+  const imageScale = useTransform(
+    smoothProgress,
+    [0, 0.5, 1],
+    [1.0, 1.03, 1.0],
+  );
 
   // Smooth exit transition gliding out at the end of the card's scroll window
   const exitY = useTransform(smoothProgress, [0.78, 1.0], ["0vh", "-100vh"]);
@@ -118,11 +122,11 @@ function FullScreenParallaxCard({
   // Combine entrance and exit scale/opacity seamlessly
   const cardScale = useTransform(
     [entryScale, exitScale],
-    ([ent, ext]: number[]) => Math.min(ent, ext)
+    ([ent, ext]: number[]) => Math.min(ent, ext),
   );
   const cardOpacity = useTransform(
     [entryOpacity, exitOpacity],
-    ([ent, ext]: number[]) => Math.min(ent, ext)
+    ([ent, ext]: number[]) => Math.min(ent, ext),
   );
 
   if (shouldReduceMotion) {
@@ -140,7 +144,9 @@ function FullScreenParallaxCard({
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-md bg-background/80 text-[11px] font-mono text-muted-foreground">
                   <Lock className="size-3 text-primary" />
-                  <span>{project.liveUrl || project.title.toLowerCase() + ".com"}</span>
+                  <span>
+                    {project.liveUrl || project.title.toLowerCase() + ".com"}
+                  </span>
                 </div>
                 <div className="w-10" />
               </div>
@@ -164,12 +170,18 @@ function FullScreenParallaxCard({
                   0{index + 1} / 0{total}
                 </span>
               </div>
-              <h3 className="text-2xl font-bold tracking-tight">{project.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{project.description}</p>
+              <h3 className="text-2xl font-bold tracking-tight">
+                {project.title}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {project.description}
+              </p>
               <ul className="space-y-1.5 text-xs text-muted-foreground">
                 {project.highlights.map((h) => (
                   <li key={h} className="flex items-start gap-2">
-                    <span className="text-primary mt-0.5 text-xs font-bold">▹</span>
+                    <span className="text-primary mt-0.5 text-xs font-bold">
+                      ▹
+                    </span>
                     <span>{h}</span>
                   </li>
                 ))}
@@ -184,7 +196,11 @@ function FullScreenParallaxCard({
               {project.projectLink && (
                 <div className="pt-2">
                   <Button asChild className="btn-neumorphic-primary text-xs">
-                    <a href={project.projectLink} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={project.projectLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       Visit Project ↗
                     </a>
                   </Button>
@@ -269,7 +285,7 @@ function FullScreenParallaxCard({
                       rel="noopener noreferrer"
                       className="absolute inset-0 bg-black/45 backdrop-blur-[2px] opacity-0 group-hover/browser:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4 z-10"
                     >
-                      <span className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-xl flex items-center gap-2 transform translate-y-3 group-hover/browser:translate-y-0 transition-transform duration-300 font-sans">
+                      <span className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-[0_12px_28px_-6px_rgba(0,0,0,0.45),0_6px_16px_-4px_color-mix(in_oklab,var(--color-primary)_45%,transparent)] ring-1 ring-white/20 flex items-center gap-2 transform translate-y-3 group-hover/browser:translate-y-0 transition-transform duration-300 font-sans">
                         Open Live Application
                         <ExternalLink className="size-3.5 sm:size-4" />
                       </span>
