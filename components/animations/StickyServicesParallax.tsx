@@ -70,14 +70,14 @@ export default function StickyServicesParallax({
       const firstCardRect = firstCardRef.current.getBoundingClientRect();
       const lastCardRect = lastCardRef.current.getBoundingClientRect();
 
-      // In flex-row-reverse, firstCard (01) is on the right and lastCard (05) is on the left.
-      // startX aligns firstCard's right edge with alignRight so cards fill the viewport at progress = 0.
-      // endX aligns lastCard's left edge with alignLeft so cards glide left-to-right until 05 rests in view.
-      const firstCardRightOffset = firstCardRect.right - trackRect.left;
-      const lastCardLeftOffset = lastCardRect.left - trackRect.left;
+      // In standard flex-row (01 -> 05 left to right):
+      // startX aligns firstCard (01) at alignLeft so 01, 02, 03 fill the viewport at progress = 0.
+      // endX aligns lastCard (05) at alignRight so cards glide leftward until 05 rests in view.
+      const firstCardLeftOffset = firstCardRect.left - trackRect.left;
+      const lastCardRightOffset = lastCardRect.right - trackRect.left;
 
-      const startX = alignRight - firstCardRightOffset;
-      const endX = alignLeft - lastCardLeftOffset;
+      const startX = alignLeft - firstCardLeftOffset;
+      const endX = alignRight - lastCardRightOffset;
 
       setOffsets({ startX, endX });
     } else {
@@ -86,8 +86,8 @@ export default function StickyServicesParallax({
       const totalDistance = Math.max(0, scrollWidth - (alignRight - alignLeft));
 
       setOffsets({
-        startX: alignLeft - totalDistance,
-        endX: alignLeft,
+        startX: alignLeft,
+        endX: alignLeft - totalDistance,
       });
     }
   }, []);
@@ -229,17 +229,10 @@ export default function StickyServicesParallax({
 
         {/* Horizontal Card Track Area */}
         <div className="relative w-full flex-1 flex items-center overflow-hidden py-4 my-auto">
-          {/*
-            Using flex-row-reverse allows DOM order to remain 01 -> 05 for accessibility,
-            while visually placing Card 01 at the leading right position.
-            As the track translates with positive translateX (left to right),
-            Card 01 slides across towards the right, followed sequentially by Card 02, 03, 04,
-            and finally Card 05 arrives and rests in view.
-          */}
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex flex-row-reverse w-max items-center gap-6 sm:gap-8 will-change-transform pr-4 pl-4 sm:pr-6 sm:pl-6"
+            className="flex flex-row w-max items-center gap-6 sm:gap-8 will-change-transform pr-4 pl-4 sm:pr-6 sm:pl-6"
           >
             {items.map((item, index) => {
               const isFirst = index === 0;
