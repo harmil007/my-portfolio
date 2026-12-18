@@ -12,7 +12,7 @@ const projects = [
     subtitle: "Real-Time Collaborative Workspace",
     img: "/images/rukkor_ss.png",
     description:
-      "A collaborative workspace platform inspired by Slack and Google Meet, featuring low-latency real-time audio/video communication and AI-assisted workflows.",
+      "A collaborative workspace platform for remote teams, ,featuring low-latency real-time audio/video communication and AI-assisted workflows.",
     highlights: [
       "Hybrid REST + WebSocket communication for sub-second real-time sync",
       "LiveKit integration powering low-latency multi-party video & audio rooms",
