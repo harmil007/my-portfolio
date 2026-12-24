@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
 import { User, Mail, Smartphone, Cpu } from "lucide-react";
 import WaterFlowText from "@/components/animations/WaterFlowText";
+import { getAccent } from "@/lib/palette";
 
 export default function DeveloperContact() {
   const contactDetails = [
@@ -51,6 +52,7 @@ export default function DeveloperContact() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {contactDetails.map((item, index) => {
             const Icon = item.icon;
+            const accent = getAccent(index + 1);
             return (
               <motion.div
                 key={index}
@@ -59,9 +61,13 @@ export default function DeveloperContact() {
                 viewport={{ once: false }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <Card className="bg-card border border-border/10 shadow-inset-md transition-all duration-300 ease-out hover:border-primary/30 h-full">
+                <Card
+                  className={`bg-card border border-border/15 shadow-neo-raised transition-all duration-300 ease-out ${accent.hoverBorder} hover:-translate-y-1 h-full`}
+                >
                   <CardContent className="p-6 flex items-start gap-4 h-full">
-                    <div className="p-3 rounded-lg bg-secondary/50 border border-border/10 text-primary">
+                    <div
+                      className={`p-3 rounded-full border shadow-inset-sm shrink-0 ${accent.iconBox}`}
+                    >
                       <Icon className="size-5" />
                     </div>
                     <div className="space-y-1">
@@ -71,7 +77,7 @@ export default function DeveloperContact() {
                       {item.href ? (
                         <a
                           href={item.href}
-                          className="text-sm sm:text-base font-semibold text-foreground hover:text-primary transition-colors block break-all"
+                          className={`text-sm sm:text-base font-semibold text-foreground ${accent.text} transition-colors block break-all`}
                         >
                           {item.value}
                         </a>

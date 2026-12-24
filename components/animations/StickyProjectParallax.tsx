@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Lock, ExternalLink } from "lucide-react";
 import WaterFlowText from "@/components/animations/WaterFlowText";
+import { getAccent } from "@/lib/palette";
 
 export interface ProjectItem {
   title: string;
@@ -89,6 +90,7 @@ function FullScreenParallaxCard({
   });
 
   const isFirst = index === 0;
+  const accent = getAccent(index + 4); // Distinct accents: Violet, Lime, Coral/Sky
 
   // Continuous entrance scaling and opacity (no sudden pop-in, no dead scroll zone)
   const entryScale = useTransform(smoothEntry, [0, 1], [0.95, 1.0]);
@@ -226,12 +228,16 @@ function FullScreenParallaxCard({
           className="relative w-full max-w-5xl rounded-2xl sm:rounded-3xl bg-card/95 backdrop-blur-2xl border border-border/30 shadow-2xl overflow-hidden p-5 sm:p-7 lg:p-8 group"
         >
           {/* Ambient Glow background */}
-          <div className="pointer-events-none absolute -z-10 top-1/2 -right-20 h-72 w-72 rounded-full bg-primary/10 blur-[100px] group-hover:bg-primary/15 transition-colors" />
+          <div
+            className={`pointer-events-none absolute -z-10 inset-0 bg-gradient-to-br ${accent.glow} opacity-60`}
+          />
 
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             {/* 1. Left Side: Clean Mac Browser Window Frame with Unobstructed Full Screenshot */}
             <div className="lg:col-span-7 flex flex-col">
-              <div className="relative w-full rounded-2xl overflow-hidden bg-background/80 border border-border/30 shadow-xl group/browser transition-all duration-300 hover:border-primary/40 isolate [transform:translateZ(0)]">
+              <div
+                className={`relative w-full rounded-2xl overflow-hidden bg-background/80 border border-border/30 shadow-neo-raised group/browser transition-all duration-300 ${accent.hoverBorder} isolate [transform:translateZ(0)]`}
+              >
                 {/* Browser Window Header Chrome */}
                 <div className="h-8 sm:h-9 bg-secondary/50 backdrop-blur-md rounded-t-2xl flex items-center justify-between px-3.5 border-b border-border/20 select-none">
                   {/* macOS traffic light window dots */}
@@ -306,7 +312,9 @@ function FullScreenParallaxCard({
               {/* Top metadata badges */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono font-bold text-primary px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20">
+                  <span
+                    className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-inset-sm ${accent.badge}`}
+                  >
                     Featured 0{index + 1}
                   </span>
                   {project.subtitle && (
@@ -342,7 +350,7 @@ function FullScreenParallaxCard({
                 <ul className="space-y-1.5 text-xs text-muted-foreground">
                   {project.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span className="text-primary mt-0.5 text-xs font-bold shrink-0">
+                      <span className={`${accent.text} mt-0.5 text-xs font-bold shrink-0`}>
                         ▹
                       </span>
                       <span className="leading-snug">{item}</span>

@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
 import { RESUME_URL } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
+import { ACCENT_PALETTE } from "@/lib/palette";
 
 const navItems = [
   { label: "Home", href: "#home", id: "home" },
   { label: "About", href: "#about", id: "about" },
-  { label: "services", href: "#services", id: "services" },
+  { label: "Services", href: "#services", id: "services" },
   { label: "Skills", href: "#skills", id: "skills" },
   { label: "Projects", href: "#projects", id: "projects" },
   { label: "Apps", href: "#apps", id: "apps" },
@@ -50,9 +51,10 @@ export function Navbar() {
         </span>
 
         <div className="flex items-center gap-4">
-          <nav className="hidden md:flex gap-2 text-sm bg-sunken/40 p-1 rounded-xl border border-border/10 shadow-inset-sm">
-            {navItems.map((item) => {
+          <nav className="hidden md:flex gap-1.5 text-sm bg-sunken/40 p-1 rounded-xl border border-border/10 shadow-inset-sm">
+            {navItems.map((item, idx) => {
               const isActive = active === item.id;
+              const accent = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
 
               return (
                 <a
@@ -61,7 +63,7 @@ export function Navbar() {
                   className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-250 select-none
                     ${
                       isActive
-                        ? "text-primary shadow-inset-sm bg-secondary/80 border border-border/10"
+                        ? `shadow-inset-sm bg-secondary/90 border border-border/15 ${accent.text}`
                         : "text-muted-foreground hover:text-foreground hover:bg-background/40"
                     }
                   `}

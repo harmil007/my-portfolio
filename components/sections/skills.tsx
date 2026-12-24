@@ -11,6 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import WaterFlowText from "@/components/animations/WaterFlowText";
+import { getAccent } from "@/lib/palette";
 
 const skills = {
   Frontend: [
@@ -114,83 +115,88 @@ export default function Skills() {
           style={{ y: shouldReduceMotion ? 0 : floatY }}
           className="flex flex-wrap justify-center gap-6 md:gap-10"
         >
-          {Object.entries(skills).map(([category, items], idx) => (
-            <motion.div
-              key={category}
-              variants={cardVariants}
-              className="
-                relative
-                rounded-[30%_50%_70%_30%/30%_30%_70%_70%]
-                bg-card/90
-                backdrop-blur-sm
-                shadow-inset-md
-                border border-border/20
-                overflow-hidden
-                flex flex-col items-center
-                w-full
-                max-w-100
-                h-max
-                pb-10
-                pt-8
-                group
-              "
-            >
-              {/* Glow gradient */}
-              <div
-                className="
-                  pointer-events-none
-                  absolute inset-0
-                  opacity-0
-                  transition-opacity duration-300
-                  group-hover:opacity-100
-                  bg-gradient-to-br
-                  from-primary/10
-                  via-transparent
-                  to-secondary/10
-                "
-              />
-
-              <div className="flex items-center gap-2 mb-4">
-                <span className="text-xs font-mono font-bold text-primary px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20">
-                  0{idx + 1}
-                </span>
-                <WaterFlowText
-                  as="h3"
-                  text={category}
-                  className="group-hover:text-primary transition-colors duration-300 text-base sm:text-lg font-bold tracking-tight"
+          {Object.entries(skills).map(([category, items], idx) => {
+            const accent = getAccent(idx);
+            return (
+              <motion.div
+                key={category}
+                variants={cardVariants}
+                className={`
+                  relative
+                  rounded-[30%_50%_70%_30%/30%_30%_70%_70%]
+                  bg-card/90
+                  backdrop-blur-sm
+                  shadow-inset-md
+                  border border-border/20
+                  ${accent.hoverBorder}
+                  overflow-hidden
+                  flex flex-col items-center
+                  w-full
+                  max-w-100
+                  h-max
+                  pb-10
+                  pt-8
+                  group
+                  transition-colors duration-300
+                `}
+              >
+                {/* Glow gradient */}
+                <div
+                  className={`
+                    pointer-events-none
+                    absolute inset-0
+                    opacity-0
+                    transition-opacity duration-300
+                    group-hover:opacity-100
+                    bg-gradient-to-br
+                    ${accent.glow}
+                  `}
                 />
-              </div>
 
-              <div className="flex flex-wrap gap-2.5 justify-center px-8">
-                {items.map((skill, skillIdx) => (
-                  <motion.div
-                    key={skill}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: false }}
-                    transition={{ duration: 0.3, delay: skillIdx * 0.05 }}
+                <div className="flex items-center gap-2 mb-4">
+                  <span
+                    className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-inset-sm ${accent.badge}`}
                   >
-                    <Badge
-                      variant="secondary"
-                      className="
-                        text-xs sm:text-sm
-                        px-3 py-1
-                        cursor-default
-                        transition-all
-                        duration-200
-                        bg-secondary/60
-                        hover:bg-primary
-                        hover:text-primary-foreground
-                        hover:scale-105
-                      "
+                    0{idx + 1}
+                  </span>
+                  <WaterFlowText
+                    as="h3"
+                    text={category}
+                    className="transition-colors duration-300 text-base sm:text-lg font-bold tracking-tight"
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-2.5 justify-center px-8">
+                  {items.map((skill, skillIdx) => (
+                    <motion.div
+                      key={skill}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: false }}
+                      transition={{ duration: 0.3, delay: skillIdx * 0.05 }}
                     >
-                      {skill}
-                    </Badge>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+                      <Badge
+                        variant="secondary"
+                        className={`
+                          text-xs sm:text-sm
+                          px-3 py-1
+                          cursor-default
+                          transition-all
+                          duration-200
+                          bg-secondary/70
+                          shadow-inset-sm
+                          ${accent.hoverChip}
+                          hover:scale-105
+                        `}
+                      >
+                        {skill}
+                      </Badge>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>

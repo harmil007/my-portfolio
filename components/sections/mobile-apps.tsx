@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import WaterFlowText from "@/components/animations/WaterFlowText";
+import { getAccent } from "@/lib/palette";
 
 const apps = [
   {
@@ -122,6 +123,7 @@ function HoverDrawerAppCard({
   total: number;
 }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const accent = getAccent(index + 2); // Mint, Amber, Violet
 
   return (
     <motion.div
@@ -151,9 +153,11 @@ function HoverDrawerAppCard({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-              <span className="size-1.5 rounded-full bg-primary" />
-              Designed & Developed by Harmil Goti
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full border shadow-inset-sm ${accent.badge}`}
+            >
+              <span className={`size-1.5 rounded-full ${accent.dot}`} />
+              Designed &amp; Developed by Harmil Goti
             </span>
             <Badge
               variant="outline"
@@ -186,7 +190,9 @@ function HoverDrawerAppCard({
             <div className="h-full w-full bg-card/95 backdrop-blur-2xl border-l border-border/40 p-4 sm:p-5 md:p-6 shadow-2xl flex flex-col justify-between space-y-2.5 overflow-y-auto custom-scrollbar">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] sm:text-[11px] font-mono font-bold text-primary px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20">
+                  <span
+                    className={`text-[10px] sm:text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-inset-sm ${accent.badge}`}
+                  >
                     Mobile App 0{index + 1}
                   </span>
                   <span className="text-[10px] sm:text-[11px] font-mono text-muted-foreground">

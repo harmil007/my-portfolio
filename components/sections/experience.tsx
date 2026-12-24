@@ -58,7 +58,7 @@ export default function Experience() {
           {!shouldReduceMotion && (
             <motion.div
               style={{ scaleY, originY: 0 }}
-              className="absolute left-3.5 sm:left-4 top-2 bottom-2 w-[2px] bg-gradient-to-b from-primary via-primary/80 to-primary/40 shadow-[0_0_12px_rgba(97,218,251,0.5)]"
+              className="absolute left-3.5 sm:left-4 top-2 bottom-2 w-[2px] bg-gradient-to-b from-sky-500 via-emerald-500 to-amber-500 shadow-[0_0_12px_rgba(56,189,248,0.45)]"
             />
           )}
 
@@ -70,9 +70,9 @@ export default function Experience() {
               whileInView={{ scale: 1, opacity: 1 }}
               viewport={{ once: false }}
               transition={{ duration: 0.4 }}
-              className="absolute -left-[37px] sm:-left-[37px] top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-background border-2 border-primary shadow-[0_0_15px_rgba(97,218,251,0.6)]"
+              className="absolute -left-[37px] sm:-left-[37px] top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-background border-2 border-sky-500 shadow-[0_0_15px_rgba(56,189,248,0.5)]"
             >
-              <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
+              <span className="h-2.5 w-2.5 rounded-full bg-sky-500 animate-pulse" />
             </motion.div>
 
             <motion.div

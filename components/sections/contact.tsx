@@ -15,7 +15,7 @@ export default function Contact() {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: false }}
           transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] as const }}
-          className="bg-card/90 backdrop-blur-md border border-border/20 p-8 sm:p-12 rounded-3xl shadow-2xl transition-all duration-300 hover:border-primary/30"
+          className="bg-card border border-border/20 p-8 sm:p-12 rounded-3xl shadow-neo-raised transition-all duration-300 hover:border-primary/30"
         >
           <WaterFlowText
             as="h2"

@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import StickyProjectParallax from "@/components/animations/StickyProjectParallax";
 import WaterFlowText from "@/components/animations/WaterFlowText";
+import { getAccent } from "@/lib/palette";
 
 const projects = [
   {
@@ -153,28 +154,36 @@ export default function Projects() {
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {additionalProjects.map((project, i) => (
-            <motion.div
-              key={project.title}
-              initial={{ opacity: 0, y: 30, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: false }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-            >
-              <Card className="bg-secondary/30 border border-border/10 shadow-inset-md transition-all duration-300 ease-out hover:border-primary/30 hover:-translate-y-1 h-full">
-                <CardContent className="p-6 flex flex-col justify-center h-full space-y-2">
-                  <WaterFlowText
-                    as="h3"
-                    text={project.title}
-                    className="font-semibold text-lg text-foreground/90"
-                  />
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {project.description}
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+          {additionalProjects.map((project, i) => {
+            const accent = getAccent(i);
+            return (
+              <motion.div
+                key={project.title}
+                initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false }}
+                transition={{ duration: 0.5, delay: i * 0.08 }}
+              >
+                <Card
+                  className={`bg-secondary/30 border border-border/15 shadow-inset-md transition-all duration-300 ease-out ${accent.hoverBorder} hover:-translate-y-1 h-full`}
+                >
+                  <CardContent className="p-6 flex flex-col justify-center h-full space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className={`size-2 rounded-full shrink-0 ${accent.dot}`} />
+                      <WaterFlowText
+                        as="h3"
+                        text={project.title}
+                        className="font-semibold text-lg text-foreground/90"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {project.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

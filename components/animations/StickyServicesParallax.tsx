@@ -9,6 +9,10 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import WaterFlowText from "@/components/animations/WaterFlowText";
+import { getAccent } from "@/lib/palette";
+import { Code2, LayoutDashboard, PenTool, Gauge, Cpu } from "lucide-react";
+
+const SERVICE_ICONS = [Code2, LayoutDashboard, PenTool, Gauge, Cpu];
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -156,29 +160,34 @@ export default function StickyServicesParallax({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {items.map((item, index) => (
-            <div
-              key={item.title}
-              className="p-7 rounded-2xl bg-card border border-border/30 shadow-md"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                  0{index + 1}
-                </span>
-                {item.badge && (
-                  <span className="text-xs font-mono text-muted-foreground">
-                    {item.badge}
+          {items.map((item, index) => {
+            const accent = getAccent(index);
+            return (
+              <div
+                key={item.title}
+                className={`p-7 rounded-2xl bg-card border border-border/30 shadow-neo-raised ${accent.hoverBorder} transition-all duration-300`}
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <span
+                    className={`text-xs font-mono font-bold px-2.5 py-1 rounded-full border ${accent.badge}`}
+                  >
+                    0{index + 1}
                   </span>
-                )}
+                  {item.badge && (
+                    <span className="text-xs font-mono text-muted-foreground">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-xl font-bold mb-3 text-foreground">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {item.description}
+                </p>
               </div>
-              <h3 className="text-xl font-bold mb-3 text-foreground">
-                {item.title}
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {item.description}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     );
@@ -237,6 +246,8 @@ export default function StickyServicesParallax({
             {items.map((item, index) => {
               const isFirst = index === 0;
               const isLast = index === items.length - 1;
+              const accent = getAccent(index);
+              const Icon = SERVICE_ICONS[index % SERVICE_ICONS.length];
 
               return (
                 <div
@@ -248,21 +259,33 @@ export default function StickyServicesParallax({
                         ? lastCardRef
                         : undefined
                   }
-                  className="w-[85vw] max-w-[340px] sm:max-w-[380px] md:max-w-[420px] p-6 sm:p-7 rounded-2xl bg-card/95 backdrop-blur-xl border border-border/30 shadow-2xl transition-all duration-300 hover:border-primary/50 hover:-translate-y-1 group select-none shrink-0 flex flex-col justify-between min-h-[260px] sm:min-h-[280px]"
+                  className={`relative overflow-hidden w-[85vw] max-w-[340px] sm:max-w-[380px] md:max-w-[420px] p-6 sm:p-7 rounded-3xl bg-card border border-border/25 shadow-neo-raised transition-all duration-300 ${accent.hoverBorder} hover:-translate-y-1 group select-none shrink-0 flex flex-col justify-between min-h-[268px] sm:min-h-[288px]`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                        0{index + 1}
-                      </span>
-                      {item.badge && (
-                        <span className="text-xs font-mono text-muted-foreground">
-                          {item.badge}
+                  <div
+                    className={`pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br ${accent.glow}`}
+                  />
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between mb-5">
+                      <div
+                        className={`size-10 rounded-full border shadow-inset-sm flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-neo-raised ${accent.iconBox}`}
+                      >
+                        <Icon className="size-4.5" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {item.badge && (
+                          <span className="text-[11px] font-mono text-muted-foreground">
+                            {item.badge}
+                          </span>
+                        )}
+                        <span
+                          className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-inset-sm ${accent.badge}`}
+                        >
+                          0{index + 1}
                         </span>
-                      )}
+                      </div>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-bold mb-3 group-hover:text-primary transition-colors text-foreground">
+                    <h3 className="text-xl sm:text-2xl font-bold mb-3 transition-colors text-foreground">
                       {item.title}
                     </h3>
 
@@ -271,8 +294,12 @@ export default function StickyServicesParallax({
                     </p>
                   </div>
 
-                  {/* Decorative subtle ambient line */}
-                  <div className="mt-6 h-[2px] w-12 bg-primary/40 group-hover:w-full transition-all duration-500 rounded-full" />
+                  {/* Recessed Neumorphic channel that fills on hover */}
+                  <div className="relative z-10 mt-6 h-1.5 w-full rounded-full bg-sunken/70 shadow-inset-sm overflow-hidden">
+                    <div
+                      className={`h-full w-10 group-hover:w-full ${accent.dot} transition-all duration-500 rounded-full`}
+                    />
+                  </div>
                 </div>
               );
             })}
