@@ -1,13 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useSpring,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import WaterFlowText from "@/components/animations/WaterFlowText";
@@ -50,37 +43,25 @@ const skills = {
 };
 
 export default function Skills() {
-  const sectionRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  const floatY = useSpring(useTransform(scrollYProgress, [0, 1], [30, -30]), {
-    stiffness: 80,
-    damping: 20,
-  });
 
   const containerVariants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.12,
+        staggerChildren: 0.1,
       },
     },
   };
 
   const cardVariants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 35, scale: 0.94 },
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 20 },
     show: {
       opacity: 1,
       y: 0,
-      scale: 1,
       transition: {
-        duration: 0.6,
+        duration: 0.5,
         ease: [0.25, 1, 0.5, 1] as const,
       },
     },
@@ -89,7 +70,6 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      ref={sectionRef}
       className="relative py-20 sm:py-24 lg:py-28 overflow-clip"
     >
       <div
@@ -111,8 +91,7 @@ export default function Skills() {
           variants={containerVariants}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: false }}
-          style={{ y: shouldReduceMotion ? 0 : floatY }}
+          viewport={{ once: true, amount: 0.15 }}
           className="flex flex-wrap justify-center gap-6 md:gap-10"
         >
           {Object.entries(skills).map(([category, items], idx) => {
@@ -167,31 +146,24 @@ export default function Skills() {
                 </div>
 
                 <div className="flex flex-wrap gap-2.5 justify-center px-8">
-                  {items.map((skill, skillIdx) => (
-                    <motion.div
+                  {items.map((skill) => (
+                    <Badge
                       key={skill}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: false }}
-                      transition={{ duration: 0.3, delay: skillIdx * 0.05 }}
+                      variant="secondary"
+                      className={`
+                        text-xs sm:text-sm
+                        px-3 py-1
+                        cursor-default
+                        transition-all
+                        duration-200
+                        bg-secondary/70
+                        shadow-inset-sm
+                        ${accent.hoverChip}
+                        hover:scale-105
+                      `}
                     >
-                      <Badge
-                        variant="secondary"
-                        className={`
-                          text-xs sm:text-sm
-                          px-3 py-1
-                          cursor-default
-                          transition-all
-                          duration-200
-                          bg-secondary/70
-                          shadow-inset-sm
-                          ${accent.hoverChip}
-                          hover:scale-105
-                        `}
-                      >
-                        {skill}
-                      </Badge>
-                    </motion.div>
+                      {skill}
+                    </Badge>
                   ))}
                 </div>
               </motion.div>
