@@ -17,6 +17,7 @@ import { fbm2D } from "@/lib/terrainNoise";
 import VegetationTrees from "./VegetationTrees";
 import VegetationGrass from "./VegetationGrass";
 import SunsetClouds from "./SunsetClouds";
+import WaterAndBridge from "./WaterAndBridge";
 
 interface EnvironmentProps {
   isMobile?: boolean;
@@ -109,7 +110,14 @@ export default function Environment({ isMobile = false }: EnvironmentProps) {
         const absLat = Math.abs(lateral);
         const wx = pos.x + right.x * lateral;
         const wz = pos.z + right.z * lateral;
-        const wy = computeTerrainHeight(wx, wz, pos.y, absLat);
+        const wy = computeTerrainHeight(
+          wx,
+          wz,
+          pos.y,
+          absLat,
+          t,
+          Math.sign(lateral)
+        );
 
         positions.push(wx, wy, wz);
         uvs.push(j / (cols - 1), t);
@@ -240,6 +248,9 @@ export default function Environment({ isMobile = false }: EnvironmentProps) {
 
       {/* Dense Instanced Grass, Wildflowers & Roadside Rocks */}
       <VegetationGrass isMobile={isMobile} />
+
+      {/* Sunset Lake Waterbody & Steel Arch Highway Bridge */}
+      <WaterAndBridge />
     </group>
   );
 }
