@@ -86,6 +86,7 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
       {/* Category Tag */}
       <Text
         position={[-2.15, 4.22, 0.11]}
+        font="/fonts/DMMono-Medium.ttf"
         fontSize={0.145}
         letterSpacing={0.07}
         color="#fde68a"
@@ -100,7 +101,8 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
       {/* Card Title */}
       <Text
         position={[-2.15, 3.94, 0.11]}
-        fontSize={0.24}
+        font="/fonts/BlackOpsOne-Regular.ttf"
+        fontSize={0.23}
         lineHeight={1.15}
         maxWidth={4.3}
         color="#ffffff"
@@ -115,7 +117,8 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
       {/* Card Body Summary (balanced spacing below title) */}
       <Text
         position={[-2.15, 3.24, 0.11]}
-        fontSize={0.16}
+        font="/fonts/Gabriela-Regular.ttf"
+        fontSize={0.158}
         lineHeight={1.38}
         maxWidth={4.3}
         color="#f1f5f9"
@@ -131,7 +134,8 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
       {billboard.footer && (
         <Text
           position={[-2.15, 2.32, 0.11]}
-          fontSize={0.13}
+          font="/fonts/DMMono-Medium.ttf"
+          fontSize={0.128}
           maxWidth={4.3}
           color="#cbd5e1"
           outlineWidth={0.008}

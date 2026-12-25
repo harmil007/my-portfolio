@@ -89,6 +89,7 @@ export default function RoadSign({ destination }: RoadSignProps) {
       {/* Milestone Identifier */}
       <Text
         position={[0, 5.84, 0.11]}
+        font="/fonts/DMMono-Medium.ttf"
         fontSize={0.2}
         letterSpacing={0.08}
         color="#fde68a"
@@ -103,6 +104,7 @@ export default function RoadSign({ destination }: RoadSignProps) {
       {/* Large Highway Gate Heading */}
       <Text
         position={[0, 5.25, 0.11]}
+        font="/fonts/BlackOpsOne-Regular.ttf"
         fontSize={destination.title.length > 24 ? 0.34 : 0.48}
         letterSpacing={0.03}
         maxWidth={7.0}
@@ -119,6 +121,7 @@ export default function RoadSign({ destination }: RoadSignProps) {
       {/* Subtitle / Action Instruction */}
       <Text
         position={[0, 4.6, 0.11]}
+        font="/fonts/Gabriela-Regular.ttf"
         fontSize={0.19}
         maxWidth={6.8}
         color={isNearby ? "#fde68a" : "#e2e8f0"}
