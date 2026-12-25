@@ -3,29 +3,18 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Text } from "@react-three/drei";
-import { DestinationId } from "@/lib/portfolioData";
+import { RoadBillboardData } from "@/lib/portfolioData";
 import { ROAD_WIDTH, getRoadFrame } from "@/lib/roadCurve";
 import { useDrivingStore } from "@/store/drivingStore";
-
-export interface BillboardItem {
-  id: string;
-  destinationId: DestinationId;
-  t: number;
-  side: "left" | "right";
-  tag: string;
-  title: string;
-  body: string;
-  footer?: string;
-  accentHex: string;
-}
+import BillboardAssembly from "./BillboardHardware";
 
 interface RoadBillboardProps {
-  billboard: BillboardItem;
+  billboard: RoadBillboardData;
 }
 
 /**
- * Large roadside detail billboard placed along the highway shoulder after
- * each section's overhead gate. Clicking it opens the full section panel.
+ * Level 2 — Roadside Information Billboard with consistent brushed-steel frame,
+ * mounting hardware, 4 physical overhead lights, and structured typography.
  */
 export default function RoadBillboard({ billboard }: RoadBillboardProps) {
   const openPanel = useDrivingStore((s) => s.openPanel);
@@ -37,7 +26,7 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
     getRoadFrame(billboard.t, pos, tan, right);
 
     const sideSign = billboard.side === "right" ? 1 : -1;
-    const lateralDist = ROAD_WIDTH * 0.5 + 3.2;
+    const lateralDist = ROAD_WIDTH * 0.5 + 3.35;
 
     const worldPos: [number, number, number] = [
       pos.x + right.x * sideSign * lateralDist,
@@ -45,7 +34,6 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
       pos.z + right.z * sideSign * lateralDist,
     ];
 
-    // Face oncoming driver and angle slightly toward the road center
     const yaw = Math.atan2(-tan.x, -tan.z) + sideSign * -0.34;
     return { position: worldPos, rotationY: yaw };
   }, [billboard]);
@@ -65,41 +53,44 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
         document.body.style.cursor = "auto";
       }}
     >
-      {/* Twin Support Posts */}
-      <mesh position={[-1.75, 1.8, 0]} castShadow>
-        <cylinderGeometry args={[0.09, 0.11, 3.6, 8]} />
-        <meshStandardMaterial color="#374151" metalness={0.55} roughness={0.4} />
-      </mesh>
-      <mesh position={[1.75, 1.8, 0]} castShadow>
-        <cylinderGeometry args={[0.09, 0.11, 3.6, 8]} />
-        <meshStandardMaterial color="#374151" metalness={0.55} roughness={0.4} />
-      </mesh>
+      {/* Twin Support Posts with Mounting Collars & Base Plates */}
+      {[-1.75, 1.75].map((px, idx) => (
+        <group key={idx} position={[px, 0, -0.05]}>
+          <mesh position={[0, 1.95, 0]} castShadow>
+            <cylinderGeometry args={[0.1, 0.13, 3.9, 8]} />
+            <meshStandardMaterial
+              color="#2c323b"
+              metalness={0.68}
+              roughness={0.35}
+            />
+          </mesh>
+          <mesh position={[0, 0.06, 0]}>
+            <cylinderGeometry args={[0.24, 0.28, 0.12, 8]} />
+            <meshStandardMaterial
+              color="#3a414d"
+              metalness={0.72}
+              roughness={0.32}
+            />
+          </mesh>
+        </group>
+      ))}
 
-      {/* Main Billboard Frame */}
-      <mesh position={[0, 3.25, 0]} castShadow>
-        <boxGeometry args={[4.8, 2.55, 0.16]} />
-        <meshStandardMaterial
-          color="#111827"
-          roughness={0.42}
-          metalness={0.25}
-        />
-      </mesh>
-
-      {/* Top Accent Bar */}
-      <mesh position={[0, 4.46, 0.09]}>
-        <boxGeometry args={[4.76, 0.14, 0.04]} />
-        <meshStandardMaterial
-          color={billboard.accentHex}
-          emissive={billboard.accentHex}
-          emissiveIntensity={1.1}
-        />
-      </mesh>
+      {/* Physical 4-Light Billboard Assembly */}
+      <BillboardAssembly
+        width={4.9}
+        height={2.6}
+        centerY={3.3}
+        accentHex={billboard.accentHex}
+      />
 
       {/* Category Tag */}
       <Text
-        position={[-2.15, 4.08, 0.1]}
-        fontSize={0.18}
-        color={billboard.accentHex}
+        position={[-2.15, 4.22, 0.11]}
+        fontSize={0.145}
+        letterSpacing={0.07}
+        color="#fde68a"
+        outlineWidth={0.012}
+        outlineColor="#0b0f17"
         anchorX="left"
         anchorY="middle"
       >
@@ -108,36 +99,43 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
 
       {/* Card Title */}
       <Text
-        position={[-2.15, 3.62, 0.1]}
-        fontSize={0.29}
+        position={[-2.15, 3.94, 0.11]}
+        fontSize={0.24}
+        lineHeight={1.15}
         maxWidth={4.3}
-        color="#f9fafb"
+        color="#ffffff"
+        outlineWidth={0.015}
+        outlineColor="#0b0f17"
         anchorX="left"
-        anchorY="middle"
+        anchorY="top"
       >
         {billboard.title}
       </Text>
 
-      {/* Card Body Summary */}
+      {/* Card Body Summary (balanced spacing below title) */}
       <Text
-        position={[-2.15, 2.95, 0.1]}
-        fontSize={0.18}
-        lineHeight={1.35}
+        position={[-2.15, 3.24, 0.11]}
+        fontSize={0.16}
+        lineHeight={1.38}
         maxWidth={4.3}
-        color="#d1d5db"
+        color="#f1f5f9"
+        outlineWidth={0.008}
+        outlineColor="#0b0f17"
         anchorX="left"
-        anchorY="middle"
+        anchorY="top"
       >
         {billboard.body}
       </Text>
 
-      {/* Optional Footer Tech / Action */}
+      {/* Footer Tech / Action */}
       {billboard.footer && (
         <Text
-          position={[-2.15, 2.24, 0.1]}
-          fontSize={0.15}
+          position={[-2.15, 2.32, 0.11]}
+          fontSize={0.13}
           maxWidth={4.3}
-          color="#9ca3af"
+          color="#cbd5e1"
+          outlineWidth={0.008}
+          outlineColor="#0b0f17"
           anchorX="left"
           anchorY="middle"
         >

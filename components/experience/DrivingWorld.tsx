@@ -7,14 +7,11 @@ import Road from "./Road";
 import Environment from "./Environment";
 import Car from "./Car";
 import RoadSign from "./RoadSign";
-import RoadBillboard, { BillboardItem } from "./RoadBillboard";
+import RoadBillboard from "./RoadBillboard";
+import RoadMarkers from "./RoadMarkers";
 import {
-  ACHIEVEMENTS_DATA,
-  EXPERIENCE_DATA,
-  PROFILE_DATA,
+  ROAD_BILLBOARDS,
   ROAD_DESTINATIONS,
-  SHOWCASE_PROJECTS,
-  SKILLS_GROUPS,
 } from "@/lib/portfolioData";
 import { ROAD_TOTAL_LENGTH, getRoadFrame } from "@/lib/roadCurve";
 import {
@@ -41,81 +38,6 @@ const ACCEL = 18;
 const BRAKE_FORCE = 34;
 const DRAG = 8.5;
 const MAX_LATERAL = 3.2;
-
-const ROAD_BILLBOARDS: BillboardItem[] = [
-  // Section 01: Start Here
-  {
-    id: "bb-start",
-    destinationId: "start",
-    t: 0.095,
-    side: "right",
-    tag: "Profile • 4+ Years",
-    title: PROFILE_DATA.name,
-    body: "Frontend & React Native Developer crafting fast, SEO-ready web apps and mobile games.",
-    footer: "React.js • Next.js • TypeScript • Click to View Profile",
-    accentHex: "#ea580c",
-  },
-  // Section 02: Experience Highway
-  ...EXPERIENCE_DATA.map((exp, idx) => ({
-    id: `bb-exp-${idx}`,
-    destinationId: "experience" as const,
-    t: 0.25 + idx * 0.065,
-    side: (idx % 2 === 0 ? "left" : "right") as "left" | "right",
-    tag: exp.period,
-    title: `${exp.role}`,
-    body: `${exp.company} — ${exp.highlights[0]}`,
-    footer: exp.location,
-    accentHex: "#0284c7",
-  })),
-  // Section 03: Skills Highway
-  ...SKILLS_GROUPS.map((group, idx) => ({
-    id: `bb-skill-${idx}`,
-    destinationId: "skills" as const,
-    t: 0.425 + idx * 0.04,
-    side: (idx % 2 === 0 ? "right" : "left") as "left" | "right",
-    tag: `Skill Stack 0${idx + 1}`,
-    title: group.title,
-    body: group.items.join(" • "),
-    footer: "Click billboard to inspect full skills",
-    accentHex: group.color,
-  })),
-  // Section 04: Project Junction
-  ...SHOWCASE_PROJECTS.map((proj, idx) => ({
-    id: `bb-proj-${idx}`,
-    destinationId: "projects" as const,
-    t: 0.635 + idx * 0.035,
-    side: (idx % 2 === 0 ? "left" : "right") as "left" | "right",
-    tag: `${proj.category} • ${proj.badge}`,
-    title: proj.title,
-    body: proj.description,
-    footer: proj.tech.slice(0, 4).join(" • "),
-    accentHex: "#7c3aed",
-  })),
-  // Section 05: Achievement Point
-  ...ACHIEVEMENTS_DATA.slice(0, 2).map((ach, idx) => ({
-    id: `bb-ach-${idx}`,
-    destinationId: "achievements" as const,
-    t: 0.88 + idx * 0.03,
-    side: (idx % 2 === 0 ? "right" : "left") as "left" | "right",
-    tag: ach.metric,
-    title: ach.title,
-    body: ach.description,
-    footer: "Click to view all 4 achievements",
-    accentHex: "#d97706",
-  })),
-  // Section 06: Final Destination
-  {
-    id: "bb-contact",
-    destinationId: "contact",
-    t: 0.968,
-    side: "right",
-    tag: "Open to Remote Roles",
-    title: "Let's Build Together",
-    body: `Email: ${PROFILE_DATA.email} | GitHub: github.com/harmil007`,
-    footer: "Click to open Contact, LinkedIn & Resume",
-    accentHex: "#65a30d",
-  },
-];
 
 export default function DrivingWorld({ isMobile = false }: DrivingWorldProps) {
   const carRef = useRef<THREE.Group>(null);
@@ -280,7 +202,7 @@ export default function DrivingWorld({ isMobile = false }: DrivingWorldProps) {
     _lookTarget
       .copy(_carWorldPos)
       .addScaledVector(_roadTan, 8.5);
-    _lookTarget.y += 1.25;
+    _lookTarget.y += 1.55;
     camera.lookAt(_lookTarget);
 
     // Detect nearby road sign & active zone without spamming React state
@@ -310,6 +232,7 @@ export default function DrivingWorld({ isMobile = false }: DrivingWorldProps) {
     <>
       <Environment isMobile={isMobile} />
       <Road />
+      <RoadMarkers />
       <Car ref={carRef} />
       {ROAD_DESTINATIONS.map((dest) => (
         <RoadSign key={dest.id} destination={dest} />

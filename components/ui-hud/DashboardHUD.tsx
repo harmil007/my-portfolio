@@ -56,9 +56,9 @@ export default function DashboardHUD() {
     return () => clearInterval(interval);
   }, []);
 
-  const nearbyDestination = ROAD_DESTINATIONS.find(
-    (d) => d.id === nearbySign
-  );
+  const nearbyDestination = null;
+  void nearbySign;
+  void nearbyDestination;
   const currentDestination =
     ROAD_DESTINATIONS.find((d) => d.id === currentZone) ||
     ROAD_DESTINATIONS[0];
@@ -133,7 +133,7 @@ export default function DashboardHUD() {
         </div>
       </div>
 
-      {/* CENTER OVERLAYS: Initial Welcome Card OR Nearby Road Sign Prompt */}
+      {/* CENTER OVERLAY: Initial Welcome Card */}
       <div className="flex flex-col items-center justify-center my-auto gap-3">
         {!hasInteracted && !activePanel && (
           <div className="pointer-events-auto max-w-md rounded-2xl bg-neutral-950/80 backdrop-blur-xl border border-white/15 p-5 sm:p-6 text-center text-white shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
@@ -176,31 +176,74 @@ export default function DashboardHUD() {
             </div>
           </div>
         )}
-
-        {hasInteracted && nearbyDestination && !activePanel && (
-          <button
-            type="button"
-            onClick={() => openPanel(nearbyDestination.id)}
-            className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-neutral-950/85 backdrop-blur-md border border-white/20 px-4 py-2 text-xs text-white shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:border-white/40 transition-all cursor-pointer"
-          >
-            <span
-              className="size-2 rounded-full animate-pulse"
-              style={{ backgroundColor: nearbyDestination.accentHex }}
-            />
-            <span className="font-mono text-white/70">
-              {nearbyDestination.title}
-            </span>
-            <span className="font-semibold text-amber-300">
-              Press [E] or Click to Open →
-            </span>
-          </button>
-        )}
       </div>
 
-      {/* BOTTOM BAR: Destination Jump Menu + Automotive Speedometer */}
-      <div className="flex flex-col gap-2.5">
-        {/* Explore Mode: Direct Destination Pills */}
-        <div className="pointer-events-auto mx-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl bg-neutral-950/75 backdrop-blur-md border border-white/10 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
+      {/* BOTTOM BAR: Speedometer + Autodrive + Bottom Destination Navbar */}
+      <div className="flex flex-col gap-2">
+        {/* Speedometer & Autodrive Row */}
+        <div className="flex items-end justify-between gap-4">
+          {/* Distance & Current Zone */}
+          <div className="pointer-events-auto rounded-2xl bg-neutral-950/75 backdrop-blur-md border border-white/10 px-4 py-2 text-white shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-base sm:text-lg font-mono font-bold tabular-nums">
+                {telemetry.km}
+              </span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-white/55">
+                KM
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] text-white/75 mt-0.5">
+              <Navigation className="size-3 text-amber-400" />
+              <span className="truncate max-w-[130px] sm:max-w-none">
+                {currentDestination.title}
+              </span>
+            </div>
+          </div>
+
+          {/* Center: Compact Auto-Drive & Journey Progress */}
+          <div className="pointer-events-auto hidden md:flex flex-col items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleAutoDrive}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[10px] font-mono uppercase tracking-widest transition-all cursor-pointer ${
+                autoDrive
+                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                  : "bg-neutral-950/75 border-white/15 text-white/70 hover:text-white"
+              }`}
+            >
+              {autoDrive ? (
+                <Pause className="size-3" />
+              ) : (
+                <Play className="size-3" />
+              )}
+              <span>Autodrive {autoDrive ? "On" : "Off"}</span>
+            </button>
+            <div className="h-1 w-40 rounded-full bg-white/15 overflow-hidden">
+              <div
+                className="h-full bg-amber-400 transition-all duration-150"
+                style={{ width: `${Math.max(3, telemetry.progressPct)}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Right: Speedometer */}
+          <div className="pointer-events-auto rounded-2xl bg-neutral-950/75 backdrop-blur-md border border-white/10 px-4 py-2 text-right text-white shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
+            <div className="flex items-baseline justify-end gap-1.5">
+              <span className="text-base sm:text-lg font-mono font-bold tabular-nums">
+                {telemetry.kmh}
+              </span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-white/55">
+                KM/H
+              </span>
+            </div>
+            <p className="hidden sm:block text-[10px] font-mono text-white/50 mt-0.5">
+              W/S Drive • A/D Steer • E Open
+            </p>
+          </div>
+        </div>
+
+        {/* Explore Mode: Destination Navbar anchored at the very bottom edge */}
+        <div className="pointer-events-auto mx-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-neutral-950/80 backdrop-blur-md border border-white/10 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
           {ROAD_DESTINATIONS.map((dest) => {
             const isActive =
               activePanel === dest.id ||
@@ -210,7 +253,7 @@ export default function DashboardHUD() {
                 key={dest.id}
                 type="button"
                 onClick={() => jumpToDestination(dest.id, dest.t, true)}
-                className={`shrink-0 rounded-xl px-2.5 sm:px-3 py-1.5 text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`shrink-0 rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
                   isActive
                     ? "bg-white/15 text-white border border-white/20"
                     : "text-white/65 hover:text-white hover:bg-white/10"
@@ -224,68 +267,6 @@ export default function DashboardHUD() {
               </button>
             );
           })}
-        </div>
-
-        {/* Speedometer & Controls Row */}
-        <div className="flex items-end justify-between gap-4">
-          {/* Distance & Current Zone */}
-          <div className="pointer-events-auto rounded-2xl bg-neutral-950/75 backdrop-blur-md border border-white/10 px-4 py-2.5 text-white shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg sm:text-xl font-mono font-bold tabular-nums">
-                {telemetry.km}
-              </span>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-white/55">
-                KM
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-white/75 mt-0.5">
-              <Navigation className="size-3 text-amber-400" />
-              <span className="truncate max-w-[140px] sm:max-w-none">
-                {currentDestination.title}
-              </span>
-            </div>
-          </div>
-
-          {/* Center: Auto-Drive Toggle & Journey Progress Bar */}
-          <div className="pointer-events-auto hidden md:flex flex-col items-center gap-1.5">
-            <button
-              type="button"
-              onClick={toggleAutoDrive}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-mono uppercase tracking-widest transition-all cursor-pointer ${
-                autoDrive
-                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
-                  : "bg-neutral-950/75 border-white/15 text-white/70 hover:text-white"
-              }`}
-            >
-              {autoDrive ? (
-                <Pause className="size-3" />
-              ) : (
-                <Play className="size-3" />
-              )}
-              <span>Autodrive {autoDrive ? "On" : "Off"}</span>
-            </button>
-            <div className="h-1 w-44 rounded-full bg-white/15 overflow-hidden">
-              <div
-                className="h-full bg-amber-400 transition-all duration-150"
-                style={{ width: `${Math.max(3, telemetry.progressPct)}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Right: Speedometer */}
-          <div className="pointer-events-auto rounded-2xl bg-neutral-950/75 backdrop-blur-md border border-white/10 px-4 py-2.5 text-right text-white shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
-            <div className="flex items-baseline justify-end gap-1.5">
-              <span className="text-lg sm:text-xl font-mono font-bold tabular-nums">
-                {telemetry.kmh}
-              </span>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-white/55">
-                KM/H
-              </span>
-            </div>
-            <p className="hidden sm:block text-[10px] font-mono text-white/50 mt-0.5">
-              W/S Drive • A/D Steer • E Open
-            </p>
-          </div>
         </div>
       </div>
     </div>

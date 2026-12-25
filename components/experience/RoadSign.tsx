@@ -6,14 +6,15 @@ import { Text } from "@react-three/drei";
 import { RoadDestination } from "@/lib/portfolioData";
 import { ROAD_WIDTH, getRoadFrame } from "@/lib/roadCurve";
 import { useDrivingStore } from "@/store/drivingStore";
+import BillboardAssembly from "./BillboardHardware";
 
 interface RoadSignProps {
   destination: RoadDestination;
 }
 
 /**
- * Overhead highway gantry gate spanning the full road width so the car
- * drives physically underneath each section heading.
+ * Level 1 — Primary Overhead Highway Gantry Gate spanning the full road width
+ * with 4 physical warm-white spotlights and brushed steel construction.
  */
 export default function RoadSign({ destination }: RoadSignProps) {
   const nearbySign = useDrivingStore((s) => s.nearbySign);
@@ -31,7 +32,7 @@ export default function RoadSign({ destination }: RoadSignProps) {
     return { position: worldPos, rotationY: yaw };
   }, [destination]);
 
-  const spanHalf = ROAD_WIDTH * 0.5 + 1.1; // 5.7m each side -> 11.4m total gate span
+  const spanHalf = ROAD_WIDTH * 0.5 + 1.15;
 
   return (
     <group
@@ -48,47 +49,51 @@ export default function RoadSign({ destination }: RoadSignProps) {
         document.body.style.cursor = "auto";
       }}
     >
-      {/* Left & Right Heavy Gantry Pillars outside the road shoulders */}
-      <mesh position={[-spanHalf, 3.3, 0]} castShadow>
-        <cylinderGeometry args={[0.16, 0.2, 6.6, 10]} />
-        <meshStandardMaterial color="#272c35" metalness={0.65} roughness={0.35} />
-      </mesh>
-      <mesh position={[spanHalf, 3.3, 0]} castShadow>
-        <cylinderGeometry args={[0.16, 0.2, 6.6, 10]} />
-        <meshStandardMaterial color="#272c35" metalness={0.65} roughness={0.35} />
-      </mesh>
+      {/* Left & Right Heavy Gantry Pillars with Base Flanges */}
+      {[-spanHalf, spanHalf].map((px, idx) => (
+        <group key={idx} position={[px, 0, 0]}>
+          <mesh position={[0, 3.35, 0]} castShadow>
+            <cylinderGeometry args={[0.16, 0.21, 6.7, 10]} />
+            <meshStandardMaterial
+              color="#282d36"
+              metalness={0.7}
+              roughness={0.34}
+            />
+          </mesh>
+          <mesh position={[0, 0.08, 0]}>
+            <cylinderGeometry args={[0.34, 0.38, 0.16, 8]} />
+            <meshStandardMaterial
+              color="#39404d"
+              metalness={0.75}
+              roughness={0.32}
+            />
+          </mesh>
+        </group>
+      ))}
 
       {/* Overhead Crossbar Truss */}
-      <mesh position={[0, 6.35, 0]} castShadow>
-        <boxGeometry args={[spanHalf * 2 + 0.4, 0.22, 0.24]} />
-        <meshStandardMaterial color="#374151" metalness={0.7} roughness={0.3} />
+      <mesh position={[0, 6.45, -0.06]} castShadow>
+        <boxGeometry args={[spanHalf * 2 + 0.45, 0.22, 0.26]} />
+        <meshStandardMaterial color="#343b46" metalness={0.72} roughness={0.3} />
       </mesh>
 
-      {/* Center Overhead Highway Gate Signboard */}
-      <mesh position={[0, 5.25, 0]} castShadow>
-        <boxGeometry args={[7.4, 2.05, 0.18]} />
-        <meshStandardMaterial
-          color="#0f141c"
-          roughness={0.4}
-          metalness={0.3}
-        />
-      </mesh>
+      {/* Physical 4-Light Billboard Assembly */}
+      <BillboardAssembly
+        width={7.6}
+        height={2.15}
+        centerY={5.25}
+        accentHex={destination.accentHex}
+        isHighlighted={isNearby}
+      />
 
-      {/* Glowing Top Accent Strip */}
-      <mesh position={[0, 6.2, 0.1]}>
-        <boxGeometry args={[7.32, 0.16, 0.04]} />
-        <meshStandardMaterial
-          color={destination.accentHex}
-          emissive={destination.accentHex}
-          emissiveIntensity={isNearby ? 2.2 : 0.9}
-        />
-      </mesh>
-
-      {/* Milestone Badge */}
+      {/* Milestone Identifier */}
       <Text
-        position={[0, 5.75, 0.11]}
-        fontSize={0.24}
-        color={destination.accentHex}
+        position={[0, 5.84, 0.11]}
+        fontSize={0.2}
+        letterSpacing={0.08}
+        color="#fde68a"
+        outlineWidth={0.015}
+        outlineColor="#0b0f17"
         anchorX="center"
         anchorY="middle"
       >
@@ -97,10 +102,13 @@ export default function RoadSign({ destination }: RoadSignProps) {
 
       {/* Large Highway Gate Heading */}
       <Text
-        position={[0, 5.2, 0.11]}
-        fontSize={0.48}
-        maxWidth={6.9}
-        color="#f9fafb"
+        position={[0, 5.25, 0.11]}
+        fontSize={destination.title.length > 24 ? 0.34 : 0.48}
+        letterSpacing={0.03}
+        maxWidth={7.0}
+        color="#ffffff"
+        outlineWidth={0.018}
+        outlineColor="#0b0f17"
         anchorX="center"
         anchorY="middle"
         textAlign="center"
@@ -108,28 +116,30 @@ export default function RoadSign({ destination }: RoadSignProps) {
         {destination.title}
       </Text>
 
-      {/* Subtitle / Action Cue */}
+      {/* Subtitle / Action Instruction */}
       <Text
         position={[0, 4.6, 0.11]}
-        fontSize={0.21}
+        fontSize={0.19}
         maxWidth={6.8}
-        color={isNearby ? "#fcd34d" : "#9ca3af"}
+        color={isNearby ? "#fde68a" : "#e2e8f0"}
+        outlineWidth={0.01}
+        outlineColor="#0b0f17"
         anchorX="center"
         anchorY="middle"
         textAlign="center"
       >
         {isNearby
-          ? "Drive through or Press [E] / Click to Open Details →"
+          ? "Press [E] or Click Gate to Explore →"
           : destination.subtitle}
       </Text>
 
-      {/* Subtle Roadway Gate Marker Line across the asphalt */}
+      {/* Subtle Roadway Gate Threshold Line */}
       <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[ROAD_WIDTH - 0.6, 0.25]} />
+        <planeGeometry args={[ROAD_WIDTH - 0.6, 0.24]} />
         <meshStandardMaterial
           color={destination.accentHex}
           emissive={destination.accentHex}
-          emissiveIntensity={isNearby ? 1.8 : 0.5}
+          emissiveIntensity={isNearby ? 1.8 : 0.45}
           transparent
           opacity={isNearby ? 0.85 : 0.35}
         />

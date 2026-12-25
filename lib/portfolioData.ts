@@ -24,9 +24,9 @@ export const ROAD_DESTINATIONS: RoadDestination[] = [
   {
     id: "start",
     code: "01",
-    title: "START HERE",
+    title: "HARMIL'S JOURNEY OF DEVELOPMENT",
     shortLabel: "Start",
-    subtitle: "Introduction & Profile",
+    subtitle: "The Career Highway • Introduction & Profile",
     t: 0.04,
     km: "0.0",
     accentHex: "#ea580c",
@@ -35,7 +35,7 @@ export const ROAD_DESTINATIONS: RoadDestination[] = [
   {
     id: "experience",
     code: "02",
-    title: "EXPERIENCE HIGHWAY",
+    title: "EXPERIENCE INTERCHANGE",
     shortLabel: "Experience",
     subtitle: "Career Timeline & Delivery",
     t: 0.2,
@@ -46,7 +46,7 @@ export const ROAD_DESTINATIONS: RoadDestination[] = [
   {
     id: "skills",
     code: "03",
-    title: "SKILLS HIGHWAY",
+    title: "SKILLS INTERCHANGE",
     shortLabel: "Skills",
     subtitle: "Frontend & UI Architecture",
     t: 0.38,
@@ -214,7 +214,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
       "Built the entire Next.js + Supabase app, AI palette extraction, semantic token engine, and achieved 100 Lighthouse SEO.",
     tech: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "shadcn/ui"],
     liveUrl: "https://tailwindthememaker.com",
-    badge: "100+ PRs • 100 SEO",
+    badge: "100+ PRs • SEO",
   },
   {
     title: "Rukkorverse",
@@ -226,7 +226,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
       "Keeping multi-view boards, channel messages, and live audio/video rooms synchronized across 10+ languages.",
     contribution:
       "Architected the frontend from scratch (74+ PRs), integrated LiveKit meetings, WebSockets, and i18n localization.",
-    tech: ["React", "TypeScript", "Redux Toolkit", "WebSockets", "LiveKit", "Ant Design"],
+    tech: [
+      "React",
+      "TypeScript",
+      "Redux Toolkit",
+      "WebSockets",
+      "LiveKit",
+      "Ant Design",
+    ],
     liveUrl: "https://app.rukkor.com",
     badge: "74+ PRs • Sweden SaaS",
   },
@@ -240,7 +247,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
       "Rendering and filtering 4,000+ PDF blueprint annotations without UI lag during live cost estimation.",
     contribution:
       "Led the frontend redesign (134+ PRs), built reusable annotation templates, and cut search latency by 50%+.",
-    tech: ["React", "JavaScript", "PDFTron SDK", "Ant Design", "Reflux", "i18n"],
+    tech: [
+      "React",
+      "JavaScript",
+      "PDFTron SDK",
+      "Ant Design",
+      "Reflux",
+      "i18n",
+    ],
     liveUrl: "https://geometra.rukkor.com",
     badge: "134+ PRs • 8,000+ Users",
   },
@@ -315,5 +329,86 @@ export const ACHIEVEMENTS_DATA = [
     title: "Independent Product & Game Publishing",
     description:
       "Designed, engineered, and published 3 complete React Native puzzle games on Google Play under OcenSoft alongside TailwindThemeMaker.",
+  },
+];
+
+export interface RoadBillboardData {
+  id: string;
+  destinationId: DestinationId;
+  t: number;
+  side: "left" | "right";
+  tag: string;
+  title: string;
+  body: string;
+  footer?: string;
+  accentHex: string;
+}
+
+export const ROAD_BILLBOARDS: RoadBillboardData[] = [
+  {
+    id: "bb-start",
+    destinationId: "start",
+    t: 0.095,
+    side: "right",
+    tag: "Profile • 4+ Years",
+    title: PROFILE_DATA.name,
+    body: "Frontend & React Native Developer crafting fast, SEO-ready web apps and mobile games.",
+    footer: "React.js • Next.js • TypeScript • Click to View Profile",
+    accentHex: "#ea580c",
+  },
+  ...EXPERIENCE_DATA.map((exp, idx) => ({
+    id: `bb-exp-${idx}`,
+    destinationId: "experience" as const,
+    t: 0.25 + idx * 0.065,
+    side: (idx % 2 === 0 ? "left" : "right") as "left" | "right",
+    tag: exp.period,
+    title: exp.role,
+    body: `${exp.company} — ${exp.highlights[0]}`,
+    footer: exp.location,
+    accentHex: "#0284c7",
+  })),
+  ...SKILLS_GROUPS.map((group, idx) => ({
+    id: `bb-skill-${idx}`,
+    destinationId: "skills" as const,
+    t: 0.425 + idx * 0.04,
+    side: (idx % 2 === 0 ? "right" : "left") as "left" | "right",
+    tag: `Skill Stack 0${idx + 1}`,
+    title: group.title,
+    body: group.items.join(" • "),
+    footer: "Click billboard to inspect full skills",
+    accentHex: group.color,
+  })),
+  ...SHOWCASE_PROJECTS.map((proj, idx) => ({
+    id: `bb-proj-${idx}`,
+    destinationId: "projects" as const,
+    t: 0.635 + idx * 0.035,
+    side: (idx % 2 === 0 ? "left" : "right") as "left" | "right",
+    tag: `${proj.category} • ${proj.badge}`,
+    title: proj.title,
+    body: proj.description,
+    footer: proj.tech.slice(0, 4).join(" • "),
+    accentHex: "#7c3aed",
+  })),
+  ...ACHIEVEMENTS_DATA.slice(0, 2).map((ach, idx) => ({
+    id: `bb-ach-${idx}`,
+    destinationId: "achievements" as const,
+    t: 0.88 + idx * 0.03,
+    side: (idx % 2 === 0 ? "right" : "left") as "left" | "right",
+    tag: ach.metric,
+    title: ach.title,
+    body: ach.description,
+    footer: "Click to view all 4 achievements",
+    accentHex: "#d97706",
+  })),
+  {
+    id: "bb-contact",
+    destinationId: "contact",
+    t: 0.968,
+    side: "right",
+    tag: "Open to Remote Roles",
+    title: "Let's Build Together",
+    body: `Email: ${PROFILE_DATA.email} | GitHub: github.com/harmil007`,
+    footer: "Click to open Contact, LinkedIn & Resume",
+    accentHex: "#65a30d",
   },
 ];

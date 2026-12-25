@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ROAD_WIDTH, getRoadFrame, computeTerrainHeight } from "@/lib/roadCurve";
 import { fbm2D, hash2D } from "@/lib/terrainNoise";
+import { ROAD_BILLBOARDS, ROAD_DESTINATIONS } from "@/lib/portfolioData";
 
 interface VegetationTreesProps {
   isMobile?: boolean;
@@ -229,6 +230,50 @@ export default function VegetationTrees({
     const oakColors = ["#496b34", "#5c7a3a", "#3c5c2e", "#6d853d", "#557238"];
     const shrubColors = ["#476833", "#5a7838", "#6f823d", "#3d592d"];
 
+    // Precompute world (x, z) clearance zones around billboards & gate pillars
+    const clearanceZones: { x: number; z: number; radiusSq: number }[] = [];
+    for (const bb of ROAD_BILLBOARDS) {
+      getRoadFrame(bb.t, pos, tan, right);
+      const sideSign = bb.side === "right" ? 1 : -1;
+      const lat = ROAD_WIDTH * 0.5 + 3.2;
+      // Clear both the billboard center and slightly in front along the road sightline
+      clearanceZones.push({
+        x: pos.x + right.x * sideSign * lat,
+        z: pos.z + right.z * sideSign * lat,
+        radiusSq: 9.0 * 9.0,
+      });
+      clearanceZones.push({
+        x: pos.x - tan.x * 5 + right.x * sideSign * lat,
+        z: pos.z - tan.z * 5 + right.z * sideSign * lat,
+        radiusSq: 7.5 * 7.5,
+      });
+    }
+    for (const dest of ROAD_DESTINATIONS) {
+      getRoadFrame(dest.t, pos, tan, right);
+      const spanHalf = ROAD_WIDTH * 0.5 + 1.1;
+      clearanceZones.push(
+        {
+          x: pos.x - right.x * spanHalf,
+          z: pos.z - right.z * spanHalf,
+          radiusSq: 5.5 * 5.5,
+        },
+        {
+          x: pos.x + right.x * spanHalf,
+          z: pos.z + right.z * spanHalf,
+          radiusSq: 5.5 * 5.5,
+        }
+      );
+    }
+
+    const isClearOfSignage = (wx: number, wz: number) => {
+      for (const zone of clearanceZones) {
+        const dx = wx - zone.x;
+        const dz = wz - zone.z;
+        if (dx * dx + dz * dz < zone.radiusSq) return false;
+      }
+      return true;
+    };
+
     const totalCandidates = isMobile ? 190 : 420;
 
     for (let i = 0; i < totalCandidates; i++) {
@@ -244,6 +289,8 @@ export default function VegetationTrees({
       const dist = ROAD_WIDTH * 0.5 + 4.8 + r2 * 44;
       const wx = pos.x + right.x * side * dist;
       const wz = pos.z + right.z * side * dist;
+
+      if (!isClearOfSignage(wx, wz)) continue;
 
       // Natural clustering via FBM: leaves open sunlit meadows and dense groves
       const groveDensity = fbm2D(wx * 0.032, wz * 0.032, 3);
@@ -296,6 +343,7 @@ export default function VegetationTrees({
       const dist = ROAD_WIDTH * 0.5 + 1.9 + r2 * 14;
       const wx = pos.x + right.x * side * dist;
       const wz = pos.z + right.z * side * dist;
+      if (!isClearOfSignage(wx, wz)) continue;
       const wy = computeTerrainHeight(wx, wz, pos.y, dist) - 0.08;
 
       const s = 0.65 + r3 * 0.85;
