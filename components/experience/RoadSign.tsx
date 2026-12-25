@@ -12,6 +12,47 @@ interface RoadSignProps {
   destination: RoadDestination;
 }
 
+function createCheckeredFinishTexture(): THREE.CanvasTexture {
+  const cols = 16;
+  const rows = 4;
+  const sq = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = cols * sq;
+  canvas.height = rows * sq;
+  const ctx = canvas.getContext("2d")!;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? "#f8fafc" : "#111317";
+      ctx.fillRect(c * sq, r * sq, sq, sq);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function CheckeredFinishLine() {
+  const finishTexture = useMemo(() => createCheckeredFinishTexture(), []);
+
+  return (
+    <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[ROAD_WIDTH - 0.72, 2.2]} />
+      <meshStandardMaterial
+        map={finishTexture}
+        roughness={0.78}
+        metalness={0.04}
+        polygonOffset
+        polygonOffsetFactor={-1}
+      />
+    </mesh>
+  );
+}
+
 /**
  * Level 1 — Primary Overhead Highway Gantry Gate spanning the full road width
  * with 4 physical warm-white spotlights and brushed steel construction.
@@ -136,17 +177,21 @@ export default function RoadSign({ destination }: RoadSignProps) {
           : destination.subtitle}
       </Text>
 
-      {/* Subtle Roadway Gate Threshold Line */}
-      <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[ROAD_WIDTH - 0.6, 0.24]} />
-        <meshStandardMaterial
-          color={destination.accentHex}
-          emissive={destination.accentHex}
-          emissiveIntensity={isNearby ? 1.8 : 0.45}
-          transparent
-          opacity={isNearby ? 0.85 : 0.35}
-        />
-      </mesh>
+      {/* F1 Checkered Finish Line at Final Destination; subtle threshold line elsewhere */}
+      {destination.id === "contact" ? (
+        <CheckeredFinishLine />
+      ) : (
+        <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[ROAD_WIDTH - 0.6, 0.24]} />
+          <meshStandardMaterial
+            color={destination.accentHex}
+            emissive={destination.accentHex}
+            emissiveIntensity={isNearby ? 1.8 : 0.45}
+            transparent
+            opacity={isNearby ? 0.85 : 0.35}
+          />
+        </mesh>
+      )}
     </group>
   );
 }
