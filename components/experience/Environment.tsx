@@ -3,7 +3,11 @@
 import React, { useMemo, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Sky } from "@react-three/drei";
+import {
+  Sky,
+  Environment as DreiEnvironment,
+  Lightformer,
+} from "@react-three/drei";
 import {
   ROAD_WIDTH,
   getRoadFrame,
@@ -172,6 +176,33 @@ export default function Environment({ isMobile = false }: EnvironmentProps) {
 
       {/* Sunset Clouds & Volumetric-Style Sunbeams */}
       <SunsetClouds isMobile={isMobile} />
+
+      {/* Procedural Sunset Environment Map for realistic car paint & glass reflections */}
+      <DreiEnvironment resolution={64} frames={1}>
+        <Lightformer
+          form="rect"
+          intensity={2.2}
+          color="#ff9a52"
+          position={[10, 6, -30]}
+          scale={[40, 12, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.4}
+          color="#fde68a"
+          position={[0, 20, 0]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[50, 50, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.55}
+          color="#3b4252"
+          position={[0, -10, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[50, 50, 1]}
+        />
+      </DreiEnvironment>
 
       {/* Warm golden-hour directional sun + soft sky/ground hemisphere */}
       <hemisphereLight args={["#fff2d6", "#465836", 0.82]} />
