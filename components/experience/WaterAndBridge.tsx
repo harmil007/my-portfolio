@@ -85,15 +85,15 @@ export default function WaterAndBridge() {
     return { pos: [cx, cy, cz] as [number, number, number], yaw };
   }, []);
 
-  // 2. River Gorge water + Steel Arch Bridge along t in [0.76, 0.82]
+  // 2. River Gorge water + Steel Arch Bridge along t in [0.330, 0.366] (between Experience & Skills)
   const bridgeData = useMemo(() => {
     const pos = new THREE.Vector3();
     const tan = new THREE.Vector3();
     const right = new THREE.Vector3();
 
-    const tStart = 0.762;
-    const tEnd = 0.818;
-    const tMid = 0.79;
+    const tStart = 0.33;
+    const tEnd = 0.366;
+    const tMid = 0.348;
 
     getRoadFrame(tMid, pos, tan, right);
     const riverPos: [number, number, number] = [pos.x, pos.y - 3.05, pos.z];
@@ -194,7 +194,7 @@ export default function WaterAndBridge() {
 
     // Bridge concrete support piers descending into river gorge
     const piers: [number, number, number][] = [];
-    for (const pt of [0.774, 0.79, 0.806]) {
+    for (const pt of [0.338, 0.348, 0.358]) {
       getRoadFrame(pt, pos, tan, right);
       piers.push(
         [pos.x - right.x * (halfSpan - 0.35), pos.y - 2.3, pos.z - right.z * (halfSpan - 0.35)],

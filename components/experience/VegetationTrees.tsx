@@ -213,7 +213,7 @@ export default function VegetationTrees({
         const dist = ROAD_WIDTH * 0.5 + 4.8 + r2 * 44;
         // Keep Sunset Lake & River Bridge Gorge clear of trees
         if (side < 0 && t >= 0.11 && t <= 0.19) continue;
-        if (t >= 0.754 && t <= 0.826) continue;
+        if (t >= 0.324 && t <= 0.372) continue;
         const wx = pos.x + right.x * side * dist;
         const wz = pos.z + right.z * side * dist;
 
@@ -306,7 +306,7 @@ export default function VegetationTrees({
         const side = r1 > 0.5 ? 1 : -1;
         const dist = ROAD_WIDTH * 0.5 + 1.9 + r2 * 14;
         if (side < 0 && t >= 0.11 && t <= 0.19) continue;
-        if (t >= 0.754 && t <= 0.826) continue;
+        if (t >= 0.324 && t <= 0.372) continue;
         const wx = pos.x + right.x * side * dist;
         const wz = pos.z + right.z * side * dist;
         if (!isClearOfSignage(wx, wz)) continue;

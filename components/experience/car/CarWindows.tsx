@@ -164,14 +164,14 @@ export default function CarWindows() {
         />
       </mesh>
 
-      {/* Side Tinted Glass Panels & B-Pillars */}
+      {/* Side Tinted Glass Panels & B-Pillars (tucked flush into tumblehome) */}
       {[-1, 1].map((side) => (
         <group key={side}>
           <mesh
-            position={[side * 0.74, 0.98, 0.06]}
-            rotation={[0, 0, -side * 0.34]}
+            position={[side * 0.68, 0.98, 0.06]}
+            rotation={[0, 0, -side * 0.36]}
           >
-            <boxGeometry args={[0.025, 0.34, 1.18]} />
+            <boxGeometry args={[0.02, 0.28, 0.92]} />
             <meshPhysicalMaterial
               color="#0c121b"
               metalness={0.1}
@@ -184,10 +184,10 @@ export default function CarWindows() {
           </mesh>
           {/* Gloss Black B-Pillar */}
           <mesh
-            position={[side * 0.745, 0.99, 0.08]}
-            rotation={[0, 0, -side * 0.34]}
+            position={[side * 0.685, 0.985, 0.08]}
+            rotation={[0, 0, -side * 0.36]}
           >
-            <boxGeometry args={[0.032, 0.36, 0.09]} />
+            <boxGeometry args={[0.026, 0.3, 0.08]} />
             <meshStandardMaterial color="#101318" roughness={0.28} metalness={0.5} />
           </mesh>
         </group>

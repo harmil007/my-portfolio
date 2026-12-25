@@ -276,7 +276,7 @@ export default function VegetationGrass({
 
         const side = r2 > 0.5 ? 1 : -1;
         if (side < 0 && t >= 0.11 && t <= 0.19) continue;
-        if (t >= 0.754 && t <= 0.826) continue;
+        if (t >= 0.324 && t <= 0.372) continue;
         const dist = ROAD_WIDTH * 0.5 + 0.45 + Math.pow(r3, 1.35) * 11.5;
         const wx = pos.x + right.x * side * dist;
         const wz = pos.z + right.z * side * dist;
@@ -316,7 +316,7 @@ export default function VegetationGrass({
 
         const side = r2 > 0.5 ? 1 : -1;
         if (side < 0 && t >= 0.11 && t <= 0.19) continue;
-        if (t >= 0.754 && t <= 0.826) continue;
+        if (t >= 0.324 && t <= 0.372) continue;
         const dist = ROAD_WIDTH * 0.5 + 11.5 + r3 * 22;
         const wx = pos.x + right.x * side * dist;
         const wz = pos.z + right.z * side * dist;
@@ -350,7 +350,7 @@ export default function VegetationGrass({
 
         const side = r2 > 0.5 ? 1 : -1;
         if (side < 0 && t >= 0.11 && t <= 0.19) continue;
-        if (t >= 0.754 && t <= 0.826) continue;
+        if (t >= 0.324 && t <= 0.372) continue;
         const dist = ROAD_WIDTH * 0.5 + 1.2 + r3 * 12;
         const wx = pos.x + right.x * side * dist;
         const wz = pos.z + right.z * side * dist;
@@ -369,7 +369,7 @@ export default function VegetationGrass({
         });
       }
 
-      // Lush colorful wildflower beds on BOTH sides of the road at Project Junction (t ≈ 0.545..0.645)
+      // Lush colorful wildflower beds across the ENTIRE Project Junction section (t ≈ 0.585..0.825)
       const junctionFlowerShades = [
         "#f59e0b", // Marigold orange
         "#f472b6", // Cosmos pink
@@ -378,14 +378,14 @@ export default function VegetationGrass({
         "#fb7185", // Coral rose
         "#fef08a", // Cream yellow
       ];
-      const junctionCount = isMobile ? 150 : 340;
+      const junctionCount = isMobile ? 220 : 520;
       for (let i = 0; i < junctionCount; i++) {
         const r1 = hash2D(i, 613.7);
         const r2 = hash2D(i, 647.3);
         const r3 = hash2D(i, 683.9);
         const r4 = hash2D(i, 719.1);
 
-        const t = 0.545 + r1 * 0.1;
+        const t = 0.585 + r1 * 0.24;
         getRoadFrame(t, pos, tan, right);
 
         // Alternate evenly between left and right roadsides
@@ -432,7 +432,7 @@ export default function VegetationGrass({
 
         const side = r2 > 0.5 ? 1 : -1;
         if (side < 0 && t >= 0.11 && t <= 0.19) continue;
-        if (t >= 0.754 && t <= 0.826) continue;
+        if (t >= 0.324 && t <= 0.372) continue;
         const dist = ROAD_WIDTH * 0.5 + 1.1 + r3 * 18;
         const wx = pos.x + right.x * side * dist;
         const wz = pos.z + right.z * side * dist;

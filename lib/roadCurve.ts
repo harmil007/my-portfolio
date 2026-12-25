@@ -58,9 +58,9 @@ export function computeTerrainHeight(
 ): number {
   const shoulder = ROAD_WIDTH * 0.5 + 1.4;
   if (distFromRoadCenter <= shoulder) {
-    // Drop terrain underneath the bridge deck so the river passes visibly below
-    if (t !== undefined && t >= 0.762 && t <= 0.818) {
-      const mid = (t - 0.762) / (0.818 - 0.762);
+    // Drop terrain underneath the bridge deck (t in 0.330..0.366) so river passes visibly below
+    if (t !== undefined && t >= 0.33 && t <= 0.366) {
+      const mid = (t - 0.33) / (0.366 - 0.33);
       const gorge = Math.sin(mid * Math.PI);
       return roadY - 0.08 - gorge * 4.4;
     }
@@ -91,9 +91,9 @@ export function computeTerrainHeight(
     height = THREE.MathUtils.lerp(height, roadY - 2.6, basin * 0.92);
   }
 
-  // Carve River Gorge across both sides under the Bridge (t in 0.758..0.822)
-  if (t !== undefined && t >= 0.758 && t <= 0.822) {
-    const u = (t - 0.758) / (0.822 - 0.758);
+  // Carve River Gorge across both sides under the Bridge (t in 0.326..0.370)
+  if (t !== undefined && t >= 0.326 && t <= 0.37) {
+    const u = (t - 0.326) / (0.37 - 0.326);
     const gorge = Math.sin(u * Math.PI);
     height = THREE.MathUtils.lerp(height, roadY - 4.8, gorge * 0.95);
   }
