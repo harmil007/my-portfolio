@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useEffect } from "react";
+import React, { useMemo, useEffect } from "react";
 import * as THREE from "three";
 import { Sky } from "@react-three/drei";
 import {
@@ -8,19 +8,52 @@ import {
   getRoadFrame,
   computeTerrainHeight,
 } from "@/lib/roadCurve";
+import { fbm2D } from "@/lib/terrainNoise";
+import VegetationTrees from "./VegetationTrees";
+import VegetationGrass from "./VegetationGrass";
 
 interface EnvironmentProps {
   isMobile?: boolean;
 }
 
-const LENGTH_SEGS = 150;
+const LENGTH_SEGS = 160;
 const CROSS_OFFSETS = [
   -95, -62, -40, -24, -14, -7.5, -5.2, 5.2, 7.5, 14, 24, 40, 62, 95,
 ];
 
+function createTerrainTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d")!;
+
+  ctx.fillStyle = "#b5b8a3";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle soil & moss speckles for organic close-up ground detail
+  for (let i = 0; i < 9000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const w = 1 + Math.random() * 3;
+    const h = 1 + Math.random() * 4;
+    const isSoil = Math.random() > 0.65;
+    ctx.fillStyle = isSoil
+      ? "rgba(110, 92, 68, 0.22)"
+      : "rgba(74, 108, 48, 0.2)";
+    ctx.fillRect(x, y, w, h);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(22, 110);
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export default function Environment({ isMobile = false }: EnvironmentProps) {
-  const trunkMeshRef = useRef<THREE.InstancedMesh>(null);
-  const foliageMeshRef = useRef<THREE.InstancedMesh>(null);
+  const terrainTexture = useMemo(() => createTerrainTexture(), []);
 
   const terrainGeo = useMemo(() => {
     const pos = new THREE.Vector3();
@@ -29,12 +62,14 @@ export default function Environment({ isMobile = false }: EnvironmentProps) {
 
     const cols = CROSS_OFFSETS.length;
     const positions: number[] = [];
+    const uvs: number[] = [];
     const colors: number[] = [];
     const indices: number[] = [];
 
-    const cLow = new THREE.Color("#4f6f3e");
-    const cMid = new THREE.Color("#7f8c49");
-    const cHigh = new THREE.Color("#a8965c");
+    const cShoulder = new THREE.Color("#6e5f47"); // Natural soil/gravel road edge
+    const cLow = new THREE.Color("#4d6d37"); // Lush roadside grass
+    const cMid = new THREE.Color("#738442"); // Sunlit meadow
+    const cHigh = new THREE.Color("#9e8f56"); // Golden hillside
     const cTemp = new THREE.Color();
 
     for (let i = 0; i <= LENGTH_SEGS; i++) {
@@ -43,19 +78,29 @@ export default function Environment({ isMobile = false }: EnvironmentProps) {
 
       for (let j = 0; j < cols; j++) {
         const lateral = CROSS_OFFSETS[j];
+        const absLat = Math.abs(lateral);
         const wx = pos.x + right.x * lateral;
         const wz = pos.z + right.z * lateral;
-        const wy = computeTerrainHeight(wx, wz, pos.y, Math.abs(lateral));
+        const wy = computeTerrainHeight(wx, wz, pos.y, absLat);
 
         positions.push(wx, wy, wz);
+        uvs.push(j / (cols - 1), t);
 
-        // Color blend by elevation & distance from road
+        const patchNoise = fbm2D(wx * 0.06, wz * 0.06, 2);
         const heightFactor = Math.max(0, Math.min(1, (wy - pos.y + 1) / 14));
-        if (heightFactor < 0.5) {
-          cTemp.lerpColors(cLow, cMid, heightFactor * 2);
+
+        if (absLat <= ROAD_WIDTH * 0.5 + 1.8) {
+          cTemp.lerpColors(cShoulder, cLow, 0.35 + patchNoise * 0.4);
+        } else if (heightFactor < 0.5) {
+          cTemp.lerpColors(
+            cLow,
+            cMid,
+            Math.min(1, heightFactor * 2 + (patchNoise - 0.5) * 0.35)
+          );
         } else {
           cTemp.lerpColors(cMid, cHigh, (heightFactor - 0.5) * 2);
         }
+
         colors.push(cTemp.r, cTemp.g, cTemp.b);
       }
 
@@ -72,140 +117,69 @@ export default function Environment({ isMobile = false }: EnvironmentProps) {
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     geo.setIndex(indices);
     geo.computeVertexNormals();
     return geo;
   }, []);
 
-  const treeTransforms = useMemo(() => {
-    const count = isMobile ? 110 : 240;
-    const pos = new THREE.Vector3();
-    const tan = new THREE.Vector3();
-    const right = new THREE.Vector3();
-    const list: {
-      x: number;
-      y: number;
-      z: number;
-      scale: number;
-      rotY: number;
-    }[] = [];
-
-    for (let i = 0; i < count; i++) {
-      // Deterministic pseudo-random distribution along road
-      const seed1 = Math.sin(i * 12.9898) * 43758.5453;
-      const r1 = seed1 - Math.floor(seed1);
-      const seed2 = Math.sin(i * 78.233) * 24634.6345;
-      const r2 = seed2 - Math.floor(seed2);
-      const seed3 = Math.sin(i * 45.164) * 19283.1234;
-      const r3 = seed3 - Math.floor(seed3);
-
-      const t = 0.02 + (i / count) * 0.96;
-      getRoadFrame(t, pos, tan, right);
-
-      const side = r1 > 0.5 ? 1 : -1;
-      const dist = ROAD_WIDTH * 0.5 + 4.5 + r2 * 36;
-      const wx = pos.x + right.x * side * dist;
-      const wz = pos.z + right.z * side * dist;
-      const wy = computeTerrainHeight(wx, wz, pos.y, dist);
-
-      list.push({
-        x: wx,
-        y: wy,
-        z: wz,
-        scale: 0.75 + r3 * 0.85,
-        rotY: r1 * Math.PI * 2,
-      });
-    }
-    return list;
-  }, [isMobile]);
-
-  useEffect(() => {
-    if (!trunkMeshRef.current || !foliageMeshRef.current) return;
-    const dummy = new THREE.Object3D();
-
-    treeTransforms.forEach((tree, idx) => {
-      dummy.position.set(tree.x, tree.y + 1.1 * tree.scale, tree.z);
-      dummy.rotation.set(0, tree.rotY, 0);
-      dummy.scale.set(tree.scale, tree.scale, tree.scale);
-      dummy.updateMatrix();
-      trunkMeshRef.current!.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(tree.x, tree.y + 3.1 * tree.scale, tree.z);
-      dummy.updateMatrix();
-      foliageMeshRef.current!.setMatrixAt(idx, dummy.matrix);
-    });
-
-    trunkMeshRef.current.instanceMatrix.needsUpdate = true;
-    foliageMeshRef.current.instanceMatrix.needsUpdate = true;
-  }, [treeTransforms]);
-
   useEffect(() => {
     return () => {
       terrainGeo.dispose();
+      terrainTexture.dispose();
     };
-  }, [terrainGeo]);
+  }, [terrainGeo, terrainTexture]);
 
   return (
     <group name="golden-hour-environment">
       {/* Golden-hour atmospheric sky & warm mist */}
       <color attach="background" args={["#e8d7b9"]} />
-      <fog attach="fog" args={["#e6d3b3", 55, 220]} />
+      <fog attach="fog" args={["#e6d3b3", 58, 225]} />
 
       <Sky
         distance={450000}
-        sunPosition={[90, 22, -160]}
-        turbidity={6.5}
-        rayleigh={1.4}
+        sunPosition={[95, 22, -165]}
+        turbidity={6.2}
+        rayleigh={1.45}
         mieCoefficient={0.005}
         mieDirectionalG={0.82}
       />
 
       {/* Warm golden-hour directional sun + soft sky/ground hemisphere */}
-      <hemisphereLight args={["#fff2d6", "#495e3a", 0.78]} />
+      <hemisphereLight args={["#fff2d6", "#465836", 0.82]} />
       <directionalLight
-        position={[80, 48, -90]}
-        intensity={1.75}
-        color="#ffe4b5"
+        position={[85, 48, -95]}
+        intensity={1.85}
+        color="#ffe2ad"
         castShadow={!isMobile}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
         shadow-camera-near={10}
         shadow-camera-far={240}
-        shadow-camera-left={-60}
-        shadow-camera-right={60}
-        shadow-camera-top={60}
-        shadow-camera-bottom={-60}
+        shadow-camera-left={-65}
+        shadow-camera-right={65}
+        shadow-camera-top={65}
+        shadow-camera-bottom={-65}
+        shadow-bias={-0.0005}
       />
 
-      {/* Rolling Terrain */}
+      {/* Rolling Terrain with natural soil-to-meadow transition */}
       <mesh geometry={terrainGeo} receiveShadow>
         <meshStandardMaterial
+          map={terrainTexture}
           vertexColors
-          roughness={0.95}
+          roughness={0.94}
           metalness={0.0}
+          side={THREE.DoubleSide}
         />
       </mesh>
 
-      {/* Instanced Roadside & Hillside Trees */}
-      <instancedMesh
-        ref={trunkMeshRef}
-        args={[undefined, undefined, treeTransforms.length]}
-        castShadow={!isMobile}
-      >
-        <cylinderGeometry args={[0.16, 0.24, 2.2, 6]} />
-        <meshStandardMaterial color="#5c4632" roughness={0.9} />
-      </instancedMesh>
+      {/* Multi-species Instanced Trees & Roadside Shrubs */}
+      <VegetationTrees isMobile={isMobile} />
 
-      <instancedMesh
-        ref={foliageMeshRef}
-        args={[undefined, undefined, treeTransforms.length]}
-        castShadow={!isMobile}
-        receiveShadow
-      >
-        <coneGeometry args={[1.35, 3.6, 7]} />
-        <meshStandardMaterial color="#385a32" roughness={0.85} />
-      </instancedMesh>
+      {/* Dense Instanced Grass, Wildflowers & Roadside Rocks */}
+      <VegetationGrass isMobile={isMobile} />
     </group>
   );
 }
