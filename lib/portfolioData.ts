@@ -364,7 +364,7 @@ export const ROAD_BILLBOARDS: RoadBillboardData[] = [
     side: (idx % 2 === 0 ? "left" : "right") as "left" | "right",
     tag: exp.period,
     title: exp.role,
-    body: `${exp.company} — ${exp.highlights[0]}`,
+    body: `${exp.company} - ${exp.highlights[0]}`,
     footer: exp.location,
     accentHex: "#0284c7",
   })),
