@@ -6,7 +6,6 @@ import {
   Permanent_Marker,
   DM_Mono,
 } from "next/font/google";
-import ScrollAudioEffects from "@/components/layout/scroll-audio-effects";
 import PortfolioAnalytics from "@/components/analytics/PortfolioAnalytics";
 
 const blackOpsOne = Black_Ops_One({
@@ -117,7 +116,6 @@ export default function RootLayout({
         />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
-          <ScrollAudioEffects />
           <PortfolioAnalytics />
         </ThemeProvider>
       </body>
