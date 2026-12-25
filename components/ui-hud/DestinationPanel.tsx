@@ -102,9 +102,7 @@ export default function DestinationPanel() {
                   </div>
                 </div>
                 <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-                  <div className="text-xl font-bold text-sky-400">
-                    300+ PRs
-                  </div>
+                  <div className="text-xl font-bold text-sky-400">300+ PRs</div>
                   <div className="text-xs text-white/65 mt-1">
                     International SaaS &amp; Products
                   </div>
@@ -310,7 +308,7 @@ export default function DestinationPanel() {
                 </h3>
                 <p className="text-sm text-white/70 leading-relaxed max-w-xl">
                   You&apos;ve reached the final destination. I&apos;m currently
-                  open to remote frontend and React Native opportunities—reach
+                  open to remote frontend and React Native opportunities-reach
                   out anytime.
                 </p>
               </div>

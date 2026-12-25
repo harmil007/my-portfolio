@@ -4,7 +4,11 @@ import React, { Suspense, useMemo } from "react";
 import * as THREE from "three";
 import { Text, useTexture } from "@react-three/drei";
 import { RoadBillboardData } from "@/lib/portfolioData";
-import { ROAD_WIDTH, getRoadFrame, computeTerrainHeight } from "@/lib/roadCurve";
+import {
+  ROAD_WIDTH,
+  getRoadFrame,
+  computeTerrainHeight,
+} from "@/lib/roadCurve";
 import { useDrivingStore } from "@/store/drivingStore";
 import BillboardAssembly from "./BillboardHardware";
 
@@ -42,7 +46,7 @@ function BillboardScreenshot({
 }
 
 /**
- * Level 2 — Roadside Information Billboard.
+ * Level 2 - Roadside Information Billboard.
  * Project billboards expand vertically into a tall format (4.9m x 4.55m)
  * displaying the 16:9 project screenshot on top with details below.
  */
@@ -182,7 +186,7 @@ export default function RoadBillboard({ billboard }: RoadBillboardProps) {
       {/* Card Title */}
       <Text
         position={[textX, hasImage ? centerY - 0.72 : centerY + 0.64, 0.11]}
-        font="/fonts/BlackOpsOne-Regular.ttf"
+        font="/fonts/PermanentMarker-Regular.ttf"
         fontSize={0.23}
         lineHeight={1.15}
         maxWidth={textWidth}

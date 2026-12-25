@@ -40,7 +40,11 @@ function CheckeredFinishLine() {
   const finishTexture = useMemo(() => createCheckeredFinishTexture(), []);
 
   return (
-    <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    <mesh
+      position={[0, 0.045, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      receiveShadow
+    >
       <planeGeometry args={[ROAD_WIDTH - 0.72, 2.2]} />
       <meshStandardMaterial
         map={finishTexture}
@@ -54,7 +58,7 @@ function CheckeredFinishLine() {
 }
 
 /**
- * Level 1 — Primary Overhead Highway Gantry Gate spanning the full road width
+ * Level 1 - Primary Overhead Highway Gantry Gate spanning the full road width
  * with 4 physical warm-white spotlights and brushed steel construction.
  */
 export default function RoadSign({ destination }: RoadSignProps) {
@@ -115,7 +119,11 @@ export default function RoadSign({ destination }: RoadSignProps) {
       {/* Overhead Crossbar Truss */}
       <mesh position={[0, 6.45, -0.06]} castShadow>
         <boxGeometry args={[spanHalf * 2 + 0.45, 0.22, 0.26]} />
-        <meshStandardMaterial color="#343b46" metalness={0.72} roughness={0.3} />
+        <meshStandardMaterial
+          color="#343b46"
+          metalness={0.72}
+          roughness={0.3}
+        />
       </mesh>
 
       {/* Physical 4-Light Billboard Assembly */}
