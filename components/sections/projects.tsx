@@ -62,7 +62,7 @@ const projects = [
   {
     title: "TailwindThemeMaker",
     subtitle: "Visual CSS Theme Generator & Exporter",
-    img: "/images/newtailwindthememaker_ss.png",
+    img: "/images/tailwindthememaker_2026.jpg",
     description:
       "A web app empowering developers and designers to visually create, preview, and export custom Tailwind CSS themes with real-time feedback and AI-driven palette extraction.",
     highlights: [

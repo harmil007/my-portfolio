@@ -205,7 +205,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
   {
     title: "TailwindThemeMaker",
     category: "Developer Tool",
-    img: "/images/newtailwindthememaker_ss.png",
+    img: "/images/tailwindthememaker_2026.jpg",
     description:
       "A visual Tailwind CSS v4 theme and design-token generator helping developers and designers preview, customize, and export CSS variables and Figma JSON.",
     challenge:
@@ -341,6 +341,7 @@ export interface RoadBillboardData {
   title: string;
   body: string;
   footer?: string;
+  img?: string;
   accentHex: string;
 }
 
@@ -387,6 +388,7 @@ export const ROAD_BILLBOARDS: RoadBillboardData[] = [
     title: proj.title,
     body: proj.description,
     footer: proj.tech.slice(0, 4).join(" • "),
+    img: proj.img,
     accentHex: "#7c3aed",
   })),
   ...ACHIEVEMENTS_DATA.slice(0, 2).map((ach, idx) => ({
