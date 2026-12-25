@@ -123,8 +123,8 @@ export const EXPERIENCE_DATA = [
   },
   {
     role: "Indie Mobile Game & Product Developer",
-    company: "OcenSoft & Personal Products",
-    period: "2024 – Present",
+    company: "OceanSoft & Personal Products",
+    period: "Mar 2026 – Present",
     location: "Google Play Store & Web",
     highlights: [
       "Designed, built, and published 3 production Android puzzle games (Fill the Box, Light the Lamp, Word Search Legends) using React Native and Expo.",
