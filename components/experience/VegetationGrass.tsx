@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useEffect } from "react";
+import React, { useMemo, useRef, useLayoutEffect } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -175,6 +175,7 @@ function applyInstanceTransforms(
   }
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
 }
 
 export default function VegetationGrass({
@@ -361,7 +362,7 @@ export default function VegetationGrass({
       };
     }, [isMobile]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyInstanceTransforms(nearGrassRef.current, nearInstances);
     applyInstanceTransforms(midGrassRef.current, midInstances);
     applyInstanceTransforms(flowerRef.current, flowerInstances);
@@ -372,30 +373,23 @@ export default function VegetationGrass({
     GRASS_WIND_TIME.value = state.clock.elapsedTime;
   });
 
-  useEffect(() => {
-    return () => {
-      nearTuftGeo.dispose();
-      midTuftGeo.dispose();
-      flowerGeo.dispose();
-      rockGeo.dispose();
-      grassMat.dispose();
-    };
-  }, [nearTuftGeo, midTuftGeo, flowerGeo, rockGeo, grassMat]);
-
   return (
     <group name="natural-grass-and-ground-details">
       <instancedMesh
         ref={nearGrassRef}
         args={[nearTuftGeo, grassMat, nearInstances.length]}
         receiveShadow
+        frustumCulled={false}
       />
       <instancedMesh
         ref={midGrassRef}
         args={[midTuftGeo, grassMat, midInstances.length]}
+        frustumCulled={false}
       />
       <instancedMesh
         ref={flowerRef}
         args={[flowerGeo, undefined, flowerInstances.length]}
+        frustumCulled={false}
       >
         <meshStandardMaterial color="#ffffff" roughness={0.7} />
       </instancedMesh>
@@ -404,6 +398,7 @@ export default function VegetationGrass({
         args={[rockGeo, undefined, rockInstances.length]}
         castShadow={!isMobile}
         receiveShadow
+        frustumCulled={false}
       >
         <meshStandardMaterial color="#ffffff" roughness={0.92} />
       </instancedMesh>

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useEffect } from "react";
+import React, { useMemo, useEffect, useRef } from "react";
 import * as THREE from "three";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Sky } from "@react-three/drei";
 import {
   ROAD_WIDTH,
@@ -11,6 +12,7 @@ import {
 import { fbm2D } from "@/lib/terrainNoise";
 import VegetationTrees from "./VegetationTrees";
 import VegetationGrass from "./VegetationGrass";
+import SunsetClouds from "./SunsetClouds";
 
 interface EnvironmentProps {
   isMobile?: boolean;
@@ -54,6 +56,28 @@ function createTerrainTexture(): THREE.CanvasTexture {
 
 export default function Environment({ isMobile = false }: EnvironmentProps) {
   const terrainTexture = useMemo(() => createTerrainTexture(), []);
+  const lightRef = useRef<THREE.DirectionalLight>(null);
+  const { scene, camera } = useThree();
+  const lightTarget = useMemo(() => new THREE.Object3D(), []);
+
+  useEffect(() => {
+    scene.add(lightTarget);
+    return () => {
+      scene.remove(lightTarget);
+    };
+  }, [scene, lightTarget]);
+
+  useFrame(() => {
+    if (!lightRef.current) return;
+    // Keep shadow frustum centered slightly ahead of the camera along the entire road
+    const tx = camera.position.x;
+    const ty = camera.position.y - 3;
+    const tz = camera.position.z - 24;
+    lightTarget.position.set(tx, ty, tz);
+    lightTarget.updateMatrixWorld();
+    // Align directional light azimuth with SUN_POS (42, 22, -180)
+    lightRef.current.position.set(tx + 28, ty + 18, tz - 120);
+  });
 
   const terrainGeo = useMemo(() => {
     const pos = new THREE.Vector3();
@@ -139,28 +163,33 @@ export default function Environment({ isMobile = false }: EnvironmentProps) {
 
       <Sky
         distance={450000}
-        sunPosition={[95, 22, -165]}
-        turbidity={6.2}
-        rayleigh={1.45}
-        mieCoefficient={0.005}
-        mieDirectionalG={0.82}
+        sunPosition={[42, 22, -180]}
+        turbidity={10}
+        rayleigh={2.6}
+        mieCoefficient={0.0018}
+        mieDirectionalG={0.72}
       />
+
+      {/* Sunset Clouds & Volumetric-Style Sunbeams */}
+      <SunsetClouds isMobile={isMobile} />
 
       {/* Warm golden-hour directional sun + soft sky/ground hemisphere */}
       <hemisphereLight args={["#fff2d6", "#465836", 0.82]} />
       <directionalLight
-        position={[85, 48, -95]}
+        ref={lightRef}
+        target={lightTarget}
+        position={[28, 18, -120]}
         intensity={1.85}
         color="#ffe2ad"
         castShadow={!isMobile}
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
         shadow-camera-near={10}
         shadow-camera-far={240}
-        shadow-camera-left={-65}
-        shadow-camera-right={65}
-        shadow-camera-top={65}
-        shadow-camera-bottom={-65}
+        shadow-camera-left={-75}
+        shadow-camera-right={75}
+        shadow-camera-top={75}
+        shadow-camera-bottom={-75}
         shadow-bias={-0.0005}
       />
 

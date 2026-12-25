@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useEffect } from "react";
+import React, { useMemo, useRef, useLayoutEffect } from "react";
 import * as THREE from "three";
 import { ROAD_WIDTH, getRoadFrame } from "@/lib/roadCurve";
 
@@ -39,7 +39,7 @@ export default function RoadMarkers() {
     return list;
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!postMeshRef.current || !reflectorMeshRef.current) return;
     const dummy = new THREE.Object3D();
     const whiteRef = new THREE.Color("#f8fafc");
@@ -59,21 +59,28 @@ export default function RoadMarkers() {
     });
 
     postMeshRef.current.instanceMatrix.needsUpdate = true;
+    postMeshRef.current.computeBoundingSphere();
     reflectorMeshRef.current.instanceMatrix.needsUpdate = true;
     if (reflectorMeshRef.current.instanceColor) {
       reflectorMeshRef.current.instanceColor.needsUpdate = true;
     }
+    reflectorMeshRef.current.computeBoundingSphere();
   }, [markers]);
 
   return (
     <group name="road-delineator-markers">
-      <instancedMesh ref={postMeshRef} args={[undefined, undefined, markers.length]}>
+      <instancedMesh
+        ref={postMeshRef}
+        args={[undefined, undefined, markers.length]}
+        frustumCulled={false}
+      >
         <boxGeometry args={[0.07, 0.72, 0.05]} />
         <meshStandardMaterial color="#e2e8f0" roughness={0.6} />
       </instancedMesh>
       <instancedMesh
         ref={reflectorMeshRef}
         args={[undefined, undefined, markers.length]}
+        frustumCulled={false}
       >
         <boxGeometry args={[0.075, 0.12, 0.06]} />
         <meshStandardMaterial

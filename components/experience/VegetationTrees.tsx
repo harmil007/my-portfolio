@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useEffect } from "react";
+import React, { useMemo, useRef, useLayoutEffect } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -364,7 +364,7 @@ export default function VegetationTrees({
     return { pines: pineList, oaks: oakList, shrubs: shrubList };
   }, [isMobile]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
 
     if (pineTrunkRef.current && pineFoliageRef.current) {
@@ -378,10 +378,12 @@ export default function VegetationTrees({
         pineFoliageRef.current!.setColorAt(idx, p.color);
       });
       pineTrunkRef.current.instanceMatrix.needsUpdate = true;
+      pineTrunkRef.current.computeBoundingSphere();
       pineFoliageRef.current.instanceMatrix.needsUpdate = true;
       if (pineFoliageRef.current.instanceColor) {
         pineFoliageRef.current.instanceColor.needsUpdate = true;
       }
+      pineFoliageRef.current.computeBoundingSphere();
     }
 
     if (oakTrunkRef.current && oakFoliageRef.current) {
@@ -405,10 +407,12 @@ export default function VegetationTrees({
       if (oakTrunkRef.current.instanceColor) {
         oakTrunkRef.current.instanceColor.needsUpdate = true;
       }
+      oakTrunkRef.current.computeBoundingSphere();
       oakFoliageRef.current.instanceMatrix.needsUpdate = true;
       if (oakFoliageRef.current.instanceColor) {
         oakFoliageRef.current.instanceColor.needsUpdate = true;
       }
+      oakFoliageRef.current.computeBoundingSphere();
     }
 
     if (shrubRef.current) {
@@ -424,25 +428,13 @@ export default function VegetationTrees({
       if (shrubRef.current.instanceColor) {
         shrubRef.current.instanceColor.needsUpdate = true;
       }
+      shrubRef.current.computeBoundingSphere();
     }
   }, [pines, oaks, shrubs]);
 
   useFrame((state) => {
     TREE_WIND_TIME.value = state.clock.elapsedTime;
   });
-
-  useEffect(() => {
-    return () => {
-      pineArch.trunkGeo.dispose();
-      pineArch.foliageGeo.dispose();
-      oakArch.trunkGeo.dispose();
-      oakArch.foliageGeo.dispose();
-      shrubGeo.dispose();
-      pineMat.dispose();
-      oakMat.dispose();
-      shrubMat.dispose();
-    };
-  }, [pineArch, oakArch, shrubGeo, pineMat, oakMat, shrubMat]);
 
   return (
     <group name="natural-trees-and-shrubs">
@@ -451,6 +443,7 @@ export default function VegetationTrees({
         ref={pineTrunkRef}
         args={[pineArch.trunkGeo, undefined, pines.length]}
         castShadow={!isMobile}
+        frustumCulled={false}
       >
         <meshStandardMaterial color="#4a3728" roughness={0.92} />
       </instancedMesh>
@@ -459,6 +452,7 @@ export default function VegetationTrees({
         args={[pineArch.foliageGeo, pineMat, pines.length]}
         castShadow={!isMobile}
         receiveShadow
+        frustumCulled={false}
       />
 
       {/* Broadleaf Oak & Birch Trees */}
@@ -466,6 +460,7 @@ export default function VegetationTrees({
         ref={oakTrunkRef}
         args={[oakArch.trunkGeo, undefined, oaks.length]}
         castShadow={!isMobile}
+        frustumCulled={false}
       >
         <meshStandardMaterial color="#ffffff" roughness={0.9} />
       </instancedMesh>
@@ -474,6 +469,7 @@ export default function VegetationTrees({
         args={[oakArch.foliageGeo, oakMat, oaks.length]}
         castShadow={!isMobile}
         receiveShadow
+        frustumCulled={false}
       />
 
       {/* Roadside Shrubs & Bushes */}
@@ -481,6 +477,7 @@ export default function VegetationTrees({
         ref={shrubRef}
         args={[shrubGeo, shrubMat, shrubs.length]}
         receiveShadow
+        frustumCulled={false}
       />
     </group>
   );
